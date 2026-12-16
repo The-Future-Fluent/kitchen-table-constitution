@@ -20,6 +20,7 @@ No table of many has run this yet. These are the things it is built to make poss
 | Folder | What it holds |
 |---|---|
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
+| `kit/gate/` | The gate: checks an AI's answer against your own records, holds back an answer that breaks one, and logs every pass, block and release. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
 | `kit/second-order/` | A small command that looks a changed decision up in a fixed index and checks every place it has to hold. It reads plain files, uses no AI model and changes nothing. |
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
@@ -70,6 +71,16 @@ python3 second_order.py example/index.csv --topic quiet-hours --sweep
 ```
 
 The example changes one rule (quiet hours move from 9 pm to 8 pm) and lists four places. The command prints OK for the two that say it, CHANGE for the one still on the old wording, UNVERIFIED for the one it cannot open, and MISS for a file the index forgot. Write your own index from the columns in `skills/method-second-order/SKILL.md`. This repo keeps one for itself: `python3 kit/second-order/second_order.py propagation-index.csv --all`.
+
+To check an AI's answer against your table's own records before it reaches anyone:
+
+```
+cd kit/gate
+python3 gate.py example/records example/answers/pass.txt
+python3 gate.py example/records example/answers/blocked.txt
+```
+
+The first answer passes. The second is held back, and the gate names each record it broke and the line that broke it. A record that no fixed check can decide is reported as needing a person, every time. See `kit/gate/README.md` to write your own records and put the gate in front of a model.
 
 ## Where this stands
 

@@ -216,7 +216,7 @@ def report(path):
     total = len(rows)
     count = {k: sum(1 for r in rows if r.get("result") == k) for k in ("PASS", "BLOCKED", "RELEASED")}
     print(f"{total} answer{'' if total == 1 else 's'} checked, {rows[0]['time'][:10]} to {rows[-1]['time'][:10]}")
-    print(f"  did what was asked:      {count['PASS']}  ({count['PASS'] * 100 // total}%)")
+    print(f"  passed the fixed checks: {count['PASS']}  ({count['PASS'] * 100 // total}%)")
     print(f"  held back:               {count['BLOCKED']}")
     print(f"  released by a person:    {count['RELEASED']}")
     broke = {}
@@ -237,7 +237,8 @@ def read_answer(args):
     if args.run:
         try:
             cmd = shlex.split(args.run)
-            done = subprocess.run(cmd, input=sys.stdin.read() if not sys.stdin.isatty() else None,
+            prompt = sys.stdin.read() if args.answer == "-" else None
+            done = subprocess.run(cmd, input=prompt, stdin=None if prompt is not None else subprocess.DEVNULL,
                                   capture_output=True, text=True, timeout=args.timeout)
         except (OSError, ValueError) as e:
             raise GateError(f"the command could not be run: {e}")
@@ -258,11 +259,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="gate", description="Check an AI's answer against a community's own records.")
     ap.add_argument("records", nargs="?", help="folder of records")
     ap.add_argument("answer", nargs="?", help="file holding the AI's answer; - or nothing reads standard input")
-    ap.add_argument("--run", metavar="COMMAND", help="run this command, take what it prints as the answer, and print it only if it passes")
+    ap.add_argument("--run", metavar="COMMAND", help="run this command, take what it prints as the answer, and print it only if it passes; add - to send standard input to the command as its prompt")
     ap.add_argument("--timeout", type=int, default=300, help="seconds to wait for --run (default 300)")
     ap.add_argument("--log", metavar="FILE", help="add one line per answer to this log (results only, never the answer's text)")
     ap.add_argument("--release-by", metavar="NAME", help="the person whose call it is releases a blocked answer; logged")
-    ap.add_argument("--report", metavar="LOG", help="read a log and say how often the AI did what was asked")
+    ap.add_argument("--report", metavar="LOG", help="read a log and count passes, blocks and releases")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
     args = ap.parse_args(argv)
     try:
@@ -296,6 +297,8 @@ def main(argv=None):
                 print(f"               {why}")
             if r["status"] == "NOT CHECKED":
                 print("               no fixed check can decide this; a person has to read it")
+            elif r["also needs a person"]:
+                print("               the fixed checks held; this record also needs a person to read it")
         if args.run:
             if verdict == "PASS" or released:
                 print("\n" + answer.rstrip())
