@@ -22,7 +22,7 @@ No table of many has run this yet. These are the things it is built to make poss
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
-| `skills/` | Two instruction files that run the method with an AI system: `method-rethink` and `method-audit`. |
+| `skills/` | Three instruction files that run the method with an AI system: `method-rethink`, `method-audit` and `method-second-order`, which looks a changed decision up in a fixed index and lists every place that must change. |
 | `examples/` | A worked example from seven weeks of daily use by one person, with private details removed. |
 | `docs/` | What is in this repo, what was left out, and what is still open. |
 
