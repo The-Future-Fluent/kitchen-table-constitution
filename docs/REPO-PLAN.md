@@ -9,7 +9,7 @@ Private until its author says otherwise. This page is the one-page plan for what
 | The kit: constitution, audit, three closing questions | `kit/kit.md` | Dec 5 seed, plus one example rule row and one example ledger row |
 | Grader | `kit/grader/eval.py` | Dec 5 seed, unchanged |
 | Blank templates | `templates/` | The shape of the Working Agreement, Incident Log and Corrections Ledger in daily use, with every entry removed |
-| Method skills | `skills/` | The two installed method skills, rewritten so they name no person, file or tool |
+| Method skills | `skills/` | Three method skills, rewritten so they name no person, file or tool. `method-second-order` was added later on Dec 16, 2026, on the author's call |
 | Worked example | `examples/` | Counts and four incidents from the live log, with people, clients, places and file names removed |
 | README | `README.md` | First draft |
 
@@ -29,6 +29,7 @@ Private until its author says otherwise. This page is the one-page plan for what
 - Grader on `kit/kit.md`: score 1.0000, 64 lines. The Dec 5 seed scored 0.8889 (two example-row checks failed).
 - Name and ID scan across every file: two hits, both intended (the author credit in the README and a model-name check inside the grader). No document IDs, links, emails, clients or other people.
 - A separate read-only audit ran on Dec 16. Its findings were applied in the second commit.
+- `skills/method-second-order/SKILL.md`, added later on Dec 16: name and ID scan run on the file, no hits. It was not part of the read-only audit.
 
 ## Open before this repo is public
 
