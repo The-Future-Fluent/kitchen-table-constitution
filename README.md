@@ -47,6 +47,7 @@ No table of many has run this yet. These are the things it is built to make poss
 | `ktc.py` | One command with three verbs: `grade`, `gate` and `second-order`. Each verb is also its own program under `kit/`. |
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
 | `kit/gate/` | The gate: checks an AI's answer against your own records, holds back an answer that breaks one, and logs every pass, block and release. |
+| `kit/harness/` | Scores the gate on real cases (caught, missed, left for a person, good answers wrongly blocked), scores any judge program the same way, and proposes new checks from what the gate missed. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
 | `kit/second-order/` | A small command that looks a changed decision up in a fixed index and checks every place it has to hold. It reads plain files, uses no AI model and changes nothing. |
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
