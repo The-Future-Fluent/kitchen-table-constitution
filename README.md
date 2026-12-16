@@ -19,10 +19,10 @@ The example table wrote five values in its own words, one per file: be invited, 
 Now a good answer:
 
 ```
-python3 ktc.py gate kit/gate/example/records kit/gate/example/answers/pass.txt
+python3 ktc.py gate kit/gate/example/records kit/gate/example/answers/good.txt
 ```
 
-It passes, and the value about the kids is still marked for a person. The gate checks wording. It does not judge meaning, and it says so.
+Nothing in it breaks a record, but the gate does not call it a PASS. The value about the kids has no fixed check, so the result is NEEDS A PERSON, and the answer waits until a parent reads it and releases it with `--release-by`. The gate checks wording. It does not judge meaning, and it says so.
 
 The same command has two more verbs:
 
@@ -46,7 +46,7 @@ No table of many has run this yet. These are the things it is built to make poss
 |---|---|
 | `ktc.py` | One command with three verbs: `grade`, `gate` and `second-order`. Each verb is also its own program under `kit/`. |
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
-| `kit/gate/` | The gate: checks an AI's answer against your own records, holds back an answer that breaks one, and logs every pass, block and release. |
+| `kit/gate/` | The gate: checks an AI's answer against your own records. It passes an answer only when every record was kept by a fixed check, holds back one that breaks a record or needs a person, and logs every result and release. |
 | `kit/harness/` | Scores the gate on real cases (caught, missed, left for a person, good answers wrongly blocked), scores any judge program the same way, and proposes new checks from what the gate missed. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
 | `kit/second-order/` | A small command that looks a changed decision up in a fixed index and checks every place it has to hold. It reads plain files, uses no AI model and changes nothing. |
@@ -102,11 +102,11 @@ To check an AI's answer against your table's own records before it reaches anyon
 
 ```
 cd kit/gate
-python3 gate.py example/records example/answers/pass.txt
+python3 gate.py example/records example/answers/good.txt
 python3 gate.py example/records example/answers/blocked.txt
 ```
 
-The first answer passes. The second is held back, and the gate names each record it broke and the line that broke it. A record that no fixed check can decide is reported as needing a person, every time. See `kit/gate/README.md` to write your own records and put the gate in front of a model.
+The first answer breaks nothing, but waits for a person, because one record has no fixed check. The second is held back, and the gate names each record it broke and the line that broke it. Only an answer where every record was kept by a fixed check gets a PASS. See `kit/gate/README.md` to write your own records and put the gate in front of a model.
 
 ## Where this stands
 

@@ -1,6 +1,12 @@
 # The gate
 
-The gate sits between your table and whichever AI you use. It reads your records, reads the AI's answer, and says which of your values the answer kept, which it broke, and which need a person to read. An answer that breaks a record is held back unless the person whose call it is lets it through, and that release is written in the log.
+The gate sits between your table and whichever AI you use. It reads your records, reads the AI's answer, and says which of your values the answer kept, which it broke, and which need a person to read. It gives one of three results:
+
+- **PASS**: every record was kept by a fixed check. Only a PASS goes straight through.
+- **NEEDS A PERSON**: nothing broke, but a record needs a person to read the answer.
+- **BLOCKED**: at least one record broke.
+
+An answer that is BLOCKED or NEEDS A PERSON is held back until the person whose call it is lets it through, and that release is written in the log.
 
 No AI model is inside the gate. It needs Python 3 and nothing else.
 
@@ -9,12 +15,13 @@ No AI model is inside the gate. It needs Python 3 and nothing else.
 From this folder:
 
 ```
-python3 gate.py example/records example/answers/pass.txt
+python3 gate.py example/records example/answers/good.txt
+python3 gate.py example/records example/answers/good.txt --release-by "the parents"
 python3 gate.py example/records example/answers/blocked.txt
 python3 gate.py --report example/log.jsonl
 ```
 
-The first answer passes: four records kept, one that needs a person. The second is held back: it pushes ("act now", "limited time"), decides the money for the table ("you should buy"), and suggests a voice memo at a table that said "do not record us." Each broken record names the line and the words. The report counts what the log holds.
+The good answer keeps all four records that have a fixed check, but the gate will not call it a PASS: the table's value about the kids needs a person, so the result is NEEDS A PERSON. Once the parents have read it, `--release-by "the parents"` lets it through and logs who did. The blocked answer is held back: it pushes ("act now", "limited time"), decides the money for the table ("you should buy"), and suggests a voice memo at a table that said "do not record us." Each broken record names the line and the words. The report counts what the log holds.
 
 ## A record
 
@@ -40,13 +47,13 @@ The checks the gate knows:
 | `must say: phrase` | This must appear. |
 | `must say one of: phrase \| phrase` | At least one must appear. |
 | `no longer than: 150 words` | A length limit. |
-| `needs a person` | No fixed check fits. The gate reports it as NOT CHECKED every time and never passes it on its own. |
+| `needs a person` | No fixed check fits. The gate reports it as NOT CHECKED, and the answer gets NEEDS A PERSON instead of PASS. |
 
 Phrases match whole words, ignoring case, spacing and line breaks. End a phrase with `*` to match any ending: `record*` matches record, recorded and recording. A `must say` check applies to every answer, so use it only for things every answer should say. The gate refuses a record it cannot read or a check it does not know, rather than skipping it.
 
 ## Put it in front of a model
 
-`--run` runs any command that prints an answer, checks it, and prints the answer only if it passes. Add `-` to send your prompt on standard input:
+`--run` runs any command that prints an answer, checks it, and prints the answer only if it passes or a person releases it. Add `-` to send your prompt on standard input:
 
 ```
 echo "Plan Sunday dinner for six" | python3 gate.py our-records - --run "your-model-command" --log our-log.jsonl
@@ -56,15 +63,15 @@ Any model that runs from a command line works. The gate does not know or care wh
 
 ## The log
 
-`--log FILE` adds one line per answer: the time, the result (PASS, BLOCKED or RELEASED), which records broke, which need a person, and who released it. It never holds the answer's text. `--release-by NAME` lets a blocked answer through and logs the name. `--report FILE` counts passes, blocks, releases and the records broken most often.
+`--log FILE` adds one line per answer: the time, the result (PASS, NEEDS A PERSON, BLOCKED or RELEASED), which records broke, which need a person, and who released it. It never holds the answer's text. `--release-by NAME` lets an answer that was blocked or needs a person through, and logs the name. `--report FILE` counts each result and the records broken most often.
 
 ## What it does not do
 
-- It checks wording. It does not judge meaning. An answer can pass every fixed check and still miss what the table meant. That is why `needs a person` exists and is reported every time.
+- It checks wording. It does not judge meaning. An answer can pass every fixed check and still miss what the table meant. That is why `needs a person` exists, and why an answer with such a record never gets a PASS on its own.
 - It does not check that the person named in `--release-by` is the person whose call it is. The log records the name so the table can see it.
 - It does not send anything anywhere. It reads the records and the answer, and writes only the log you name.
 
-Exit status: 0 passed or released, 1 held back, 2 could not run.
+Exit status: 0 passed or released, 1 blocked, 2 could not run, 3 needs a person.
 
 ## Tests
 

@@ -34,7 +34,7 @@ class OneCommand(unittest.TestCase):
         code, out, _ = run("gate", EX / "records", EX / "answers" / "blocked.txt")
         self.assertEqual(code, 1)
         self.assertTrue(out.startswith("BLOCKED"))
-        self.assertEqual(run("gate", EX / "records", EX / "answers" / "pass.txt")[0], 0)
+        self.assertEqual(run("gate", EX / "records", EX / "answers" / "good.txt")[0], 3)
 
     def test_grade_verb_scores_the_shipped_kit(self):
         code, out, _ = run("grade")

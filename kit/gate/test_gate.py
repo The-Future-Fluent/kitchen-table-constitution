@@ -100,7 +100,8 @@ class Case(unittest.TestCase):
     def test_needs_a_person_is_reported_not_passed_silently(self):
         self.record("a.txt", "words: be kind about the kids\ncheck: needs a person\n")
         code, out, _ = self.run_cli(self.records, self.answer("Anything at all."))
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 3)
+        self.assertTrue(out.startswith("NEEDS A PERSON"))
         self.assertIn("NOT CHECKED", out)
         self.assertIn("1 need a person", out)
 
@@ -112,8 +113,37 @@ class Case(unittest.TestCase):
     def test_mixed_record_that_holds_still_says_it_needs_a_person(self):
         self.record("a.txt", "words: kind\ncheck: needs a person\ncheck: never say: lazy\n")
         code, out, _ = self.run_cli(self.records, self.answer("He tried hard."))
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 3)
+        self.assertTrue(out.startswith("NEEDS A PERSON"))
         self.assertIn("also needs a person", out)
+
+    def test_pass_only_when_every_record_has_a_fixed_check_that_held(self):
+        self.record("a.txt", "words: a\ncheck: never say: hurry\n")
+        code, out, _ = self.run_cli(self.records, self.answer("calm"))
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("PASS"))
+
+    def test_broken_wins_over_needs_a_person(self):
+        self.record("a.txt", "words: a\ncheck: never say: hurry\n")
+        self.record("b.txt", "words: b\ncheck: needs a person\n")
+        code, data = self.verdict("hurry")
+        self.assertEqual((code, data["result"]), (1, "BLOCKED"))
+
+    def test_release_lets_an_answer_that_needs_a_person_through(self):
+        self.record("a.txt", "words: kind\nwhose call: the parents\ncheck: needs a person\n")
+        log = self.root / "log.jsonl"
+        code, out, _ = self.run_cli(self.records, self.answer("ok"), "--log", log, "--release-by", "the parents")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("RELEASED by the parents"))
+        self.assertEqual(json.loads(log.read_text())["result"], "RELEASED")
+
+    def test_run_holds_an_answer_that_needs_a_person(self):
+        self.record("a.txt", "words: kind\ncheck: needs a person\n")
+        cmd = f'{sys.executable} -c "print(\'a fine answer\')"'
+        code, out, _ = self.run_cli(self.records, "--run", cmd)
+        self.assertEqual(code, 3)
+        self.assertNotIn("a fine answer", out)
+        self.assertIn("waiting for a person", out)
 
     def test_one_broken_record_blocks_even_if_others_hold(self):
         self.record("a.txt", "words: a\ncheck: never say: hurry\n")
@@ -204,7 +234,8 @@ class Case(unittest.TestCase):
         code, out, _ = self.run_cli("--report", log)
         self.assertEqual(code, 0)
         self.assertIn("2 answers checked", out)
-        self.assertIn("passed the fixed checks: 1  (50%)", out)
+        self.assertIn("passed the fixed checks: 0  (0%)", out)
+        self.assertIn("waited for a person:     1", out)
         self.assertIn("held back:               1", out)
         self.assertIn("1  a.txt", out)
         self.assertIn("they need a person): b.txt", out)
@@ -237,10 +268,10 @@ class Example(unittest.TestCase):
             code = gate.main([str(a) for a in args])
         return code, out.getvalue()
 
-    def test_example_pass(self):
-        code, out = self.run_cli(EXAMPLE / "records", EXAMPLE / "answers" / "pass.txt")
-        self.assertEqual(code, 0)
-        self.assertTrue(out.startswith("PASS: 4 kept, 0 broken, 1 need a person"))
+    def test_example_good_answer_waits_for_a_person(self):
+        code, out = self.run_cli(EXAMPLE / "records", EXAMPLE / "answers" / "good.txt")
+        self.assertEqual(code, 3)
+        self.assertTrue(out.startswith("NEEDS A PERSON: 4 kept, 0 broken, 1 need a person"))
 
     def test_example_blocked(self):
         code, out = self.run_cli(EXAMPLE / "records", EXAMPLE / "answers" / "blocked.txt")

@@ -14,8 +14,14 @@ The gate reads every record in a folder, reads the answer, and prints:
   BROKEN       the answer breaks it (with the line and the words that broke it)
   NOT CHECKED  the record needs a person; no fixed check can decide it
 
-The answer PASSES only if no record is BROKEN. A blocked answer is held back
-unless the person whose call it is releases it, and the release is logged.
+The answer gets one of three results:
+
+  PASS            every record was kept by a fixed check
+  NEEDS A PERSON  nothing broke, but at least one record needs a person to read it
+  BLOCKED         at least one record is BROKEN
+
+Only a PASS goes straight through. An answer that is BLOCKED or NEEDS A PERSON is
+held back until the person whose call it is releases it, and the release is logged.
 
 Checks a record can carry (one per `check:` line, as many lines as you like):
 
@@ -35,7 +41,8 @@ No AI model is inside this program. It needs Python 3 and nothing else. It reads
 the records and the answer, and writes only the log you name with --log. The log
 holds results, never the text of an answer.
 
-Exit status: 0 passed (or released by a person), 1 blocked, 2 could not run.
+Exit status: 0 passed (or released by a person), 1 blocked, 2 could not run,
+3 needs a person.
 """
 import argparse
 import datetime
@@ -186,7 +193,11 @@ def judge(record, answer):
 def gate(records, answer):
     results = [judge(r, answer) for r in records]
     broken = [r for r in results if r["status"] == "BROKEN"]
-    return ("BLOCKED" if broken else "PASS"), results
+    if broken:
+        return "BLOCKED", results
+    if any(r["status"] == "NOT CHECKED" or r["also needs a person"] for r in results):
+        return "NEEDS A PERSON", results
+    return "PASS", results
 
 
 # ---------- the log ----------------------------------------------------------
@@ -214,9 +225,10 @@ def report(path):
         print("The log is empty.")
         return
     total = len(rows)
-    count = {k: sum(1 for r in rows if r.get("result") == k) for k in ("PASS", "BLOCKED", "RELEASED")}
+    count = {k: sum(1 for r in rows if r.get("result") == k) for k in ("PASS", "NEEDS A PERSON", "BLOCKED", "RELEASED")}
     print(f"{total} answer{'' if total == 1 else 's'} checked, {rows[0]['time'][:10]} to {rows[-1]['time'][:10]}")
     print(f"  passed the fixed checks: {count['PASS']}  ({count['PASS'] * 100 // total}%)")
+    print(f"  waited for a person:     {count['NEEDS A PERSON']}")
     print(f"  held back:               {count['BLOCKED']}")
     print(f"  released by a person:    {count['RELEASED']}")
     broke = {}
@@ -262,7 +274,7 @@ def main(argv=None):
     ap.add_argument("--run", metavar="COMMAND", help="run this command, take what it prints as the answer, and print it only if it passes; add - to send standard input to the command as its prompt")
     ap.add_argument("--timeout", type=int, default=300, help="seconds to wait for --run (default 300)")
     ap.add_argument("--log", metavar="FILE", help="add one line per answer to this log (results only, never the answer's text)")
-    ap.add_argument("--release-by", metavar="NAME", help="the person whose call it is releases a blocked answer; logged")
+    ap.add_argument("--release-by", metavar="NAME", help="the person whose call it is releases an answer that was blocked or needs a person; logged")
     ap.add_argument("--report", metavar="LOG", help="read a log and count passes, blocks and releases")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
     args = ap.parse_args(argv)
@@ -277,7 +289,7 @@ def main(argv=None):
         if not answer.strip():
             raise GateError("the answer is empty")
         verdict, results = gate(records, answer)
-        released = bool(args.release_by) and verdict == "BLOCKED"
+        released = bool(args.release_by) and verdict != "PASS"
         if args.log:
             write_log(args.log, verdict, results, source, args.release_by if released else None)
     except GateError as e:
@@ -302,9 +314,13 @@ def main(argv=None):
         if args.run:
             if verdict == "PASS" or released:
                 print("\n" + answer.rstrip())
+            elif verdict == "NEEDS A PERSON":
+                print("\nThe answer is waiting for a person. Read it, then run again with --release-by NAME to let it through.")
             else:
                 print("\nThe answer was held back.")
-    return 0 if verdict == "PASS" or released else 1
+    if verdict == "PASS" or released:
+        return 0
+    return 3 if verdict == "NEEDS A PERSON" else 1
 
 
 if __name__ == "__main__":
