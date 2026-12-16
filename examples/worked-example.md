@@ -7,9 +7,9 @@ This is what the loop produced when one person ran it every day with her AI syst
 | What | Count | As of |
 |---|---|---|
 | Incidents logged | 17 | Oct 26 to Dec 14 |
-| Incidents that led to at least one rule she said yes to | 12 | Dec 14 |
 | Rules numbered in the working agreement | 40 | Dec 14 |
-| Rules in force | 29 | Dec 14 |
+| Numbered 1 to 20, from the first five weeks, before each rule carried a status | 20 | Dec 14 |
+| Accepted by her, with her words and the date on record | 9 | Dec 14 |
 | Proposed, waiting for her answer | 3 | Dec 14 |
 | Declined by her | 3 | Dec 14 |
 | On watch, to revisit on a set date | 3 | Dec 14 |
@@ -17,7 +17,9 @@ This is what the loop produced when one person ran it every day with her AI syst
 | Kept as a hypothesis, not a rule | 1 | Dec 14 |
 | Corrections in the ledger | 123 | Dec 14 |
 
-Three things the numbers show. She declined rules the AI proposed. Five of the seventeen incidents led to no new rule she accepted: one broke a rule that already existed, and four were still proposed, on watch or undecided. And the ledger is far longer than the rule list, because most corrections never need a rule.
+Three things the numbers show. She declined rules the AI proposed. At least five of the seventeen incidents led to no new rule she accepted: one broke a rule that already existed, and four were still proposed, on watch or undecided. And accepted does not mean working: some accepted rules were still waiting to be built or checked.
+
+Her agreement uses more statuses than the kit's four (WATCH, HOLD and HYPOTHESIS among them). A table can add its own.
 
 ## Four incidents and what each became
 
@@ -27,7 +29,7 @@ Three things the numbers show. She declined rules the AI proposed. Five of the s
 
 **Her words.** "correction is care."
 
-**What it became.** The first six rules of the agreement. Among them: read the current version before any edit; change only the words agreed and show the before and after; when a source will not open, say so in the same reply; never call something unchanged without comparing it.
+**What it became.** The first five rules of the agreement. Among them: read the current version before any edit; change only the words agreed and show the before and after; when a source will not open, say so in the same reply; never call something unchanged without comparing it.
 
 ### 2. The handoff went stale within the hour
 
@@ -45,9 +47,9 @@ Three things the numbers show. She declined rules the AI proposed. Five of the s
 
 **What happened.** She gave the same instruction on four different days. Each time, the AI saved it as a note. The cause was a setting, and a note could not change a setting.
 
-**Her words.** "you could have raised this the first time instead of saving in notes."
+**Her words.** "you could have raised this the first time instead of saving in notes…"
 
-**What it became.** She fixed the setting herself. Two proposed rules are on watch for her weekly review: on the second repeat of any correction, the AI names what would make it stick and asks for it in the same reply.
+**What it became.** She fixed the setting herself. Two proposed rules are on watch for her weekly review. One of them: on the second repeat of any correction, the AI names what would make it stick and asks for it in the same reply.
 
 ## What a rule looks like
 
@@ -55,7 +57,7 @@ Three things the numbers show. She declined rules the AI proposed. Five of the s
 |---|---|---|---|
 | 1 | Before editing anything a person can touch, read its current version in the same turn. Never edit from memory. | The AI wrote over ninety minutes of her edits. | ACCEPTED (Oct 26) |
 | 24 | On any strategy or copy call, name the evidence for and against, or say "no evidence either way." | The AI agreed with her calls without evidence. | ACCEPTED (Nov 30) |
-| 31 | Report a measurement before and after any photo treatment of a person. | One treatment changed how she looked. | DECLINED (Dec 10) |
+| 31 | A guard the AI proposed after one photo edit. | The AI proposed it; she judged it unnecessary. | DECLINED (Dec 10) |
 | 37 | Re-run a before-and-after comparison with ten or more pieces. | A first test on a small sample. | HYPOTHESIS (Dec 12) |
 
 ## What the loop is made of
@@ -64,4 +66,4 @@ The loops are different sizes. A check at the end of each session. A sweep each 
 
 ## What this example does not show
 
-It is one person. It does not show a table of many people who want different things from the same AI. That is the work this repo is for.
+It is one person. It does not show a table of many people who want different things from the same AI.

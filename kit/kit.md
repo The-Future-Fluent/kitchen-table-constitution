@@ -48,7 +48,7 @@ Check the AI's work against your words, never against its own report that it is 
 ### Corrections ledger
 | Date | What we said (exact words) | What the AI had done | Pattern | Rule it touches |
 |---|---|---|---|---|
-| Oct 26 | "Never rewrite what I already drafted." | Replaced the whole draft to change one line. | Edited without reading | Rule 1 |
+| Oct 26 | "Never to re-write what I already drafted." | Replaced the whole draft to change one line. | Edited without reading | Rule 1 |
 | | | | | |
 
 ### Incident log

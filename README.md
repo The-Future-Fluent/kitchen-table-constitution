@@ -1,35 +1,37 @@
 # Kitchen Table Constitution
 
-AI should treat people how THEY want to be treated, not how a closed lab's weights said they should.
+AI should treat people how THEY want to be treated, not how a closed lab's weights said they should treat you.
 
 Every AI system arrives with someone else's values already inside it. Most people never get asked what they want from it. They get a product, a default, and a feeling that the thing is deciding more than it should.
 
 A Kitchen Table Constitution is a short document a person or a group writes in their own words. It says who is at the table, whose call is whose, what they value, and what rules the AI works under. Then there is a way to check, against real files, whether the AI did what the table asked.
 
-## What changes for the people who use it
+## What it is for
 
-- A household knows which decisions the AI is never allowed to make for them.
-- A community group can see, in a plain table, each time the AI went wrong and the rule the group agreed on afterward.
-- A person who is wary of AI has a place to write "do not record us" and a way to check that it held.
-- When the group's values change, the document changes with them. The old version is kept.
+No table of many has run this yet. These are the things it is built to make possible:
+
+- A household writes down which decisions the AI is never allowed to make for them.
+- A community group keeps a plain table of each time the AI went wrong and the rule the group agreed on afterward.
+- A person who is wary of AI has a place to write "do not record us," and the group has a set way to check the AI's work against that line.
+- When the group's values change, the group changes the document and keeps the old version where it said it would.
 
 ## What is in this repo
 
 | Folder | What it holds |
 |---|---|
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
-| `kit/grader/` | A small script that checks a kit for the parts it needs and for private details before it is shared. |
+| `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
-| `skills/` | Two skills that run the method with an AI system: `method-rethink` and `method-audit`. |
+| `skills/` | Two instruction files that run the method with an AI system: `method-rethink` and `method-audit`. |
 | `examples/` | A worked example from seven weeks of daily use by one person, with private details removed. |
 | `docs/` | What is in this repo, what was left out, and what is still open. |
 
 ## How the loop runs
 
 1. **Write it.** Fill in `kit/kit.md` at your own table. Use your own words.
-2. **Work under it.** Give the constitution to the AI you already use, at the start of the work.
+2. **Work under it.** At the start of the work, paste or attach your filled-in `kit.md` to the AI you already use, and say: "Work under this."
 3. **Check it.** Compare what the AI produced with what you asked for. Use the real files. The AI's own report that it is done does not count.
-4. **Log what went wrong.** Write each correction in the ledger the same day, in the exact words you said.
+4. **Log what went wrong.** Write each correction in the corrections ledger inside your `kit.md` the same day, in the exact words you said. (`templates/corrections-ledger.csv` is the same ledger for a spreadsheet.)
 5. **Turn repeats into rules.** When a correction repeats, someone proposes a rule. It becomes a rule only when the table says yes.
 6. **Close.** Ask the three questions: Did this meet my need? What worked? What will I carry forward?
 
@@ -39,25 +41,37 @@ The method underneath: notice what the system wants. Decide what you want. Prote
 
 Open `kit/kit.md`. Answer the first three lines under "Who is at the table." That is enough for a first sitting.
 
+### A first sitting
+
+1. One person reads "Who is at the table" out loud. Everyone answers, including the people who do not want AI used at all.
+2. Fill in "Whose call is it" together. Start with the calls nobody wants an AI to make.
+3. Each person names one value and why. Write them as said.
+4. Decide "How we change it" before anything else is agreed: who can propose a change, and how the group says yes.
+5. Close with the three questions.
+
+### Using the skills
+
+Each file in `skills/` is a set of plain instructions. If your AI tool has a skills folder, copy the folder in. If it does not, paste the file into the conversation when you want that step run.
+
 To check a filled-in kit before you share it:
 
 ```
 cd kit/grader
 cp ../kit.md .
-python eval.py
+python3 eval.py
 ```
 
 ## Where this stands
 
-The method has run every day for one person since October 2026. The worked example shows what that produced. It has not yet run at a table of many. That is the next piece of work, and it will be done with the communities who run it.
+One person has run the method with her AI system since late October 2026. The worked example shows what that produced. It has not yet run at a table of many.
 
 ## Who holds the power
 
-The people who use a constitution own it. Nobody here can change what your table wrote. The shared parts in this repo (the kit, the templates, the skills) are meant to pass to the people who run them: first as co-maintainers, later through a steward body.
+What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the skills) are meant to pass to the people who run them: first as co-maintainers, later through a steward body. Neither exists yet.
 
 ## Licence
 
-Not chosen yet. See `LICENSE-PENDING.md`.
+Not chosen yet, so the shared parts are not licensed for reuse today. See `LICENSE-PENDING.md`.
 
 ## Stewardship
 

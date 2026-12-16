@@ -10,6 +10,4 @@ Options on the table:
 | MIT for everything | Free to use and adapt. | May reuse everything without sharing anything back. |
 | Apache 2.0 for everything | Free to use and adapt, with an explicit patent grant. | May reuse everything without sharing anything back. |
 
-One part already carries a licence note: `kit/grader/program.md` is adapted from a community prompt based on an MIT-licensed project. See the comment at the top of that file. That attribution is to be checked before this repo is public.
-
 When the licence is chosen: replace this file with `LICENSE`, and update the "Licence" section of the README.

@@ -1,12 +1,12 @@
 # The grader
 
-`eval.py` checks a filled-in `kit.md` before you share it. It prints a score from 0 to 1 and lists each check that failed.
+`eval.py` checks that a `kit.md` still has every part it needs before you share it. It prints a score from 0 to 1 and lists each check that failed. It checks shape, not content: a kit with every answer left blank can still score 1.
 
 ## Run it
 
 ```
 cp ../kit.md .
-python eval.py
+python3 eval.py
 ```
 
 It needs Python 3 and nothing else.
@@ -32,8 +32,5 @@ If the gate fails, the score is 0. It fails when the kit holds:
 printf '%s' "the name" | shasum -a 256
 ```
 
-Keep your own blocklist out of any public copy of this repo. A hash of a short name can be guessed.
+With an empty blocklist the gate cannot catch a name. Keep your own blocklist out of any public copy of this repo. A hash of a short name can be guessed.
 
-## The loop in program.md
-
-`program.md` is a prompt for an AI coding agent. It lets the agent improve `kit.md` one small edit at a time, keeping an edit only when the score goes up, and never touching the grader. It has not been run on this kit yet. Read the comment at the top of that file before using it.
