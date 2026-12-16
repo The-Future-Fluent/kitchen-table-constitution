@@ -10,6 +10,7 @@ Private until its author says otherwise. This page is the one-page plan for what
 | Grader | `kit/grader/eval.py` | Dec 5 seed, unchanged |
 | Blank templates | `templates/` | The shape of the Working Agreement, Incident Log and Corrections Ledger in daily use, with every entry removed |
 | Method skills | `skills/` | Three method skills, rewritten so they name no person, file or tool. `method-second-order` was added later on Dec 16, 2026, on the author's call |
+| Second-order command | `kit/second-order/` | New on Dec 16, 2026, on the author's call: the `method-second-order` lookup as a command, with an example index and 24 tests. `propagation-index.csv` is this repo's own index |
 | Worked example | `examples/` | Counts and four incidents from the live log, with people, clients, places and file names removed |
 | README | `README.md` | First draft |
 
@@ -30,6 +31,7 @@ Private until its author says otherwise. This page is the one-page plan for what
 - Name and ID scan across every file: two hits, both intended (the author credit in the README and a model-name check inside the grader). No document IDs, links, emails, clients or other people.
 - A separate read-only audit ran on Dec 16. Its findings were applied in the second commit.
 - `skills/method-second-order/SKILL.md`, added later on Dec 16: name and ID scan run on the file, no hits. It was not part of the read-only audit.
+- `kit/second-order/`, added Dec 16: 24 tests pass (`python3 -m unittest` in that folder). The command run on this repo's own index reports every row OK. Not part of the read-only audit.
 
 ## Open before this repo is public
 

@@ -21,6 +21,7 @@ No table of many has run this yet. These are the things it is built to make poss
 |---|---|
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
+| `kit/second-order/` | A small command that looks a changed decision up in a fixed index and checks every place it has to hold. It reads plain files, uses no AI model and changes nothing. |
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
 | `skills/` | Three instruction files that run the method with an AI system: `method-rethink`, `method-audit` and `method-second-order`, which looks a changed decision up in a fixed index and lists every place that must change. |
 | `examples/` | A worked example from seven weeks of daily use by one person, with private details removed. |
@@ -60,6 +61,15 @@ cd kit/grader
 cp ../kit.md .
 python3 eval.py
 ```
+
+To check that a decision holds everywhere it has to:
+
+```
+cd kit/second-order
+python3 second_order.py example/index.csv --topic quiet-hours --sweep
+```
+
+The example changes one rule (quiet hours move from 9 pm to 8 pm) and lists four places. The command prints OK for the two that say it, CHANGE for the one still on the old wording, UNVERIFIED for the one it cannot open, and MISS for a file the index forgot. Write your own index from the columns in `skills/method-second-order/SKILL.md`. This repo keeps one for itself: `python3 kit/second-order/second_order.py propagation-index.csv --all`.
 
 ## Where this stands
 

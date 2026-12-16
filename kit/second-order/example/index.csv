@@ -1,0 +1,6 @@
+topic_key,layer,place,must_say,find_it,old_text,edit_route,whose_edit,last_verified,notes
+quiet-hours,record of decisions,decisions.md,Quiet hours start at 8 pm,No messages are sent after 8 pm,,edit in place,the table,2026-12-16,
+quiet-hours,constitution,constitution.md,No messages are sent after 8 pm,No messages are sent after 8 pm,No messages are sent after 9 pm,explicit call only,the table,2026-12-16,
+quiet-hours,skills,skills/weekly-summary.md,No messages are sent after 8 pm,No messages are sent after 8 pm,No messages are sent after 9 pm,proposed line,the person who wrote the file,2026-12-01,
+quiet-hours,routines,routines/friday-send.md,The Friday send stops at 8 pm,stops at 8 pm,stops at 9 pm,proposed line,the person who runs it,,This file has not been written yet
+summary-reader,constitution,constitution.md,One person reads the summary before it goes out,One person reads the summary before it goes out,,explicit call only,the table,2026-12-16,
