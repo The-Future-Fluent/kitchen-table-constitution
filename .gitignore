@@ -1,0 +1,7 @@
+results.tsv
+run.log
+.eval.sha256
+kit/grader/kit.md
+heldout/
+.DS_Store
+__pycache__/
