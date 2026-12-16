@@ -67,7 +67,7 @@ One person has run the method with her AI system since late October 2026. The wo
 
 ## Who holds the power
 
-What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the skills) are meant to pass to the people who run them: first as co-maintainers, later through a steward body. Neither exists yet.
+What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the skills) are meant to be held with the people who run them: first as co-maintainers, later through a steward body. Neither exists yet.
 
 ## Licence
 
@@ -75,4 +75,4 @@ Not chosen yet, so the shared parts are not licensed for reuse today. See `LICEN
 
 ## Stewardship
 
-Started by Jess Ariel-Wamala at The Future Fluent.
+Led by Jess Ariel-Wamala, strategist, The Future Fluent.
