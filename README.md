@@ -120,7 +120,11 @@ What your table writes is yours. Nobody here can change it. The shared parts in 
 
 ## Licence
 
-Not chosen yet, so the shared parts are not licensed for reuse today. See `LICENSE-PENDING.md`.
+The code (every `.py` file) is under the Mozilla Public License 2.0, in `LICENSE`. Anyone can use it, including in closed products, but changes to these files must be shared back under the same licence.
+
+The written kit and everything else (the markdown, the templates, the methods, the examples and the plain-text records and cases) is under Creative Commons Attribution-ShareAlike 4.0, in `LICENSE-docs`. Adapt it freely, credit the source, and share adapted versions under the same terms.
+
+What your own table writes with the kit is yours, under whatever terms you choose.
 
 ## Stewardship
 
