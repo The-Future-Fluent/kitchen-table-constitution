@@ -53,6 +53,8 @@ No table of many has run this yet. These are the things it is built to make poss
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
 | `methods/` | Three instruction files that run the method with an AI system: `method-rethink`, `method-audit` and `method-second-order`, which looks a changed decision up in a fixed index and lists every place that must change. |
 | `examples/` | A worked example from seven weeks of daily use by one person, with private details removed. |
+| `FINDINGS.md` | First counts: did one person's rules hold across seven weeks of real sessions? Counts only. |
+| `ROADMAP.md` | The plan for the fellowship year. |
 
 ## How the loop runs
 
@@ -110,7 +112,7 @@ The first answer breaks nothing, but waits for a person, because one record has 
 
 ## Where this stands
 
-One person has run the method with her AI system since late October 2026. The worked example shows what that produced. It has not yet run at a table of many.
+One person has run the method with her AI system since late October 2026. The worked example shows what that produced. `FINDINGS.md` has the first counts of whether her rules held across weeks of real sessions, and `ROADMAP.md` has what comes next. It has not yet run at a table of many.
 
 ## Who holds the power
 
