@@ -6,7 +6,7 @@ What exists today is on `main`: the kit, the gate (PASS, NEEDS A PERSON or BLOCK
 
 ## 1. First gold labels
 
-The person whose rules they are rules on the breaks in `FINDINGS.md`, then relabels a set of past moments without seeing her earlier calls. The first gives ground truth. The second shows how consistent one person's own calls are, which sets the ceiling any judge can be held to.
+The person whose rules they are has ruled on the breaks in `FINDINGS.md` (Dec 17: she agreed with 5 of Claude's 6). Next she rules on the holds, then relabels a set of past moments without seeing her earlier calls. The rulings give ground truth. The relabel shows how consistent one person's own calls are, which sets the ceiling any judge can be held to.
 
 **Done when:** every label in the findings says who made the call, and the relabel agreement is reported as a number.
 

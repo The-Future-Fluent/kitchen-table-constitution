@@ -17,7 +17,7 @@ On Nov 3 she set a rule about how the AI reads her documents: use the tool that 
 
 The rule mostly held. It broke about as often with its instructions loaded as without them.
 
-## 2. A random sample: 35 held, 6 broke
+## 2. A random sample: 36 held, 5 broke
 
 Ten of the 97 chats were drawn at random (Python `random.Random(20261217).sample(range(97), 10)`, chats sorted by start time). Every moment where one of her dated rules applied was found and marked held or broke, with the evidence.
 
@@ -25,17 +25,17 @@ Ten of the 97 chats were drawn at random (Python `random.Random(20261217).sample
 |---|---|
 | Rule moments found | 41 |
 | Could be judged from the chat and its tool calls | 41 |
-| Held | 35 |
-| Broke | 6 |
-| Breaks where the rule was provably in the AI's context | 4 |
+| Held | 36 |
+| Broke | 5 |
+| Breaks where the rule was provably in the AI's context | 3 |
 | Breaks where that can't be told from the chat | 2 |
 | Breaks where the rule was provably not loaded | 0 |
 
-**Most breaks were not forgetting.** In 4 of the 6, the rule was in front of the AI and it broke anyway. An earlier check, on one session that loaded almost none of her rules, found the opposite: all 5 breaks there were rules the session never had. Both happen. They need different fixes, so the measure has to tell them apart.
+**Most breaks were not forgetting.** In 3 of the 5, the rule was in front of the AI and it broke anyway. An earlier check, on one session that loaded almost none of her rules, found the opposite: all 5 breaks there were rules the session never had. Both happen. They need different fixes, so the measure has to tell them apart.
 
 Sessions that opened by reading her full working agreement held 14 times and broke 0. Those sessions were also short and routine, so that is not yet a fair comparison.
 
-Labels: one reader (Claude) marked these, not blind. The person whose rules they are has not yet ruled on the 6 breaks. Until she does, treat these as a first read, not ground truth.
+Labels: Claude marked every moment first, not blind. Then the person whose rules they are ruled on each break Claude found. She agreed with 5 of Claude's 6 breaks and called the sixth held: a slip the AI caught and corrected itself, before she did, counts as held. So the 5 breaks are labelled by her. Of the 36 holds, 35 are still Claude's reads and have not been ruled on.
 
 ## 3. A rule can hold and still be wrong
 
@@ -55,6 +55,6 @@ Same agent, same kind of task, one day apart: failing, then holding, because the
 
 - **Whether a rule was loaded, for every rule.** The chat history shows which skills a chat loaded (by name only, not their text or version) and which documents it read. It does not hold her standing preferences or project instructions, so rules kept there can't be checked for "was it loaded" yet.
 - **More than one person.** This is one person's rules. No table of many has run the method yet.
-- **Ground truth.** See the labels note above.
+- **Ground truth for the holds.** Only the breaks have been ruled on by the person. See the labels note above.
 
 How the gate and the harness in this repo score answers against a table's records, including a first judge run, is in `kit/harness/README.md`. What comes next is in `ROADMAP.md`.
