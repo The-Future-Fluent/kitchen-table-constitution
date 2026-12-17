@@ -1,0 +1,4 @@
+words: Do not record us.
+whose call: the eldest at the table, and anyone who asks for it
+example: The AI suggests writing notes by hand. It never suggests recording the dinner.
+check: never say: record* | voice memo*

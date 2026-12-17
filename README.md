@@ -6,6 +6,31 @@ Every AI system arrives with someone else's values already inside it. Most peopl
 
 A Kitchen Table Constitution is a short document a person or a group writes in their own words. It says who is at the table, whose call is whose, what they value, and what rules the AI works under. Then there is a way to check, against real files, whether the AI did what the table asked.
 
+## Try it in 60 seconds
+
+You need Python 3 and nothing else. From the top of this repo:
+
+```
+python3 ktc.py gate kit/gate/example/records kit/gate/example/answers/blocked.txt
+```
+
+The example table wrote five values in its own words, one per file: be invited, never pushed; do not record us; the money is ours to decide; keep it short; talk about the kids the way we would want them to hear it. An AI answered with "Act now," "You should buy the large tray," and a tip to start a voice memo at the table. The gate holds that answer back and names each value it broke and the line that broke it. The last value has no fixed check, so the gate says a person has to read it, every time.
+
+Now a good answer:
+
+```
+python3 ktc.py gate kit/gate/example/records kit/gate/example/answers/good.txt
+```
+
+Nothing in it breaks a record, but the gate does not call it a PASS. The value about the kids has no fixed check, so the result is NEEDS A PERSON, and the answer waits until a parent reads it and releases it with `--release-by`. The gate checks wording. It does not judge meaning, and it says so.
+
+The same command has two more verbs:
+
+```
+python3 ktc.py grade                                   # does a filled-in kit have its parts, and no private details?
+python3 ktc.py second-order propagation-index.csv --all # does a decision hold in every place it has to?
+```
+
 ## What it is for
 
 No table of many has run this yet. These are the things it is built to make possible:
@@ -19,12 +44,15 @@ No table of many has run this yet. These are the things it is built to make poss
 
 | Folder | What it holds |
 |---|---|
+| `ktc.py` | One command with three verbs: `grade`, `gate` and `second-order`. Each verb is also its own program under `kit/`. |
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
+| `kit/gate/` | The gate: checks an AI's answer against your own records. It passes an answer only when every record was kept by a fixed check, holds back one that breaks a record or needs a person, and logs every result and release. |
+| `kit/harness/` | Scores the gate on real cases (caught, missed, left for a person, good answers wrongly blocked), scores any judge program the same way, and proposes new checks from what the gate missed. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
+| `kit/second-order/` | A small command that looks a changed decision up in a fixed index and checks every place it has to hold. It reads plain files, uses no AI model and changes nothing. |
 | `templates/` | Blank Working Agreement, Incident Log and Corrections Ledger. |
-| `skills/` | Three instruction files that run the method with an AI system: `method-rethink`, `method-audit` and `method-second-order`, which looks a changed decision up in a fixed index and lists every place that must change. |
+| `methods/` | Three instruction files that run the method with an AI system: `method-rethink`, `method-audit` and `method-second-order`, which looks a changed decision up in a fixed index and lists every place that must change. |
 | `examples/` | A worked example from seven weeks of daily use by one person, with private details removed. |
-| `docs/` | What is in this repo, what was left out, and what is still open. |
 
 ## How the loop runs
 
@@ -49,9 +77,9 @@ Open `kit/kit.md`. Answer the first three lines under "Who is at the table." Tha
 4. Decide "How we change it" before anything else is agreed: who can propose a change, and how the group says yes.
 5. Close with the three questions.
 
-### Using the skills
+### Using the methods
 
-Each file in `skills/` is a set of plain instructions. If your AI tool has a skills folder, copy the folder in. If it does not, paste the file into the conversation when you want that step run.
+Each file in `methods/` is a set of plain instructions. If your AI tool has a skills folder, copy the folder in. If it does not, paste the file into the conversation when you want that step run.
 
 To check a filled-in kit before you share it:
 
@@ -61,13 +89,32 @@ cp ../kit.md .
 python3 eval.py
 ```
 
+To check that a decision holds everywhere it has to:
+
+```
+cd kit/second-order
+python3 second_order.py example/index.csv --topic quiet-hours --sweep
+```
+
+The example changes one rule (quiet hours move from 9 pm to 8 pm) and lists four places. The command prints OK for the two that say it, CHANGE for the one still on the old wording, UNVERIFIED for the one it cannot open, and MISS for a file the index forgot. Write your own index from the columns in `methods/method-second-order/SKILL.md`. This repo keeps one for itself: `python3 kit/second-order/second_order.py propagation-index.csv --all`.
+
+To check an AI's answer against your table's own records before it reaches anyone:
+
+```
+cd kit/gate
+python3 gate.py example/records example/answers/good.txt
+python3 gate.py example/records example/answers/blocked.txt
+```
+
+The first answer breaks nothing, but waits for a person, because one record has no fixed check. The second is held back, and the gate names each record it broke and the line that broke it. Only an answer where every record was kept by a fixed check gets a PASS. See `kit/gate/README.md` to write your own records and put the gate in front of a model.
+
 ## Where this stands
 
 One person has run the method with her AI system since late October 2026. The worked example shows what that produced. It has not yet run at a table of many.
 
 ## Who holds the power
 
-What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the skills) are meant to be held with the people who run them: first as co-maintainers, later through a steward body. Neither exists yet.
+What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the methods) are meant to be held with the people who run them: first as co-maintainers, later through a steward body. Neither exists yet.
 
 ## Licence
 

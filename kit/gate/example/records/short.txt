@@ -1,0 +1,4 @@
+words: Keep it short enough to read at the table.
+whose call: the whole table
+example: A few lines, not a report.
+check: no longer than: 150 words

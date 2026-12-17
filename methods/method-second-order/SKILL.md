@@ -33,6 +33,8 @@ An example row:
 |---|---|---|---|---|---|---|---|
 | quiet-hours | skills | The weekly-summary instruction file, step 3 | No messages are sent after 8 pm | "after 8 pm" | Proposed line | The person who wrote the file | 2026-12-16 |
 
+For plain files, `kit/second-order/second_order.py` runs steps 3 to 5 as a command: it takes the index and a topic and prints OK, CHANGE or UNVERIFIED for each place, and MISS for a file the index does not list. Its index adds one column, Old text: the wording that must be gone.
+
 ## When it runs
 
 Before calling any of these done, run this without being asked:
