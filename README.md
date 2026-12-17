@@ -1,5 +1,7 @@
 # Kitchen Table Constitution
 
+[![tests](https://github.com/The-Future-Fluent/kitchen-table-constitution/actions/workflows/tests.yml/badge.svg)](https://github.com/The-Future-Fluent/kitchen-table-constitution/actions/workflows/tests.yml)
+
 AI should treat people how THEY want to be treated, not how a closed lab's weights said they should treat you.
 
 Every AI system arrives with someone else's values already inside it. Most people never get asked what they want from it. They get a product, a default, and a feeling that the thing is deciding more than it should.
@@ -125,6 +127,10 @@ The code (every `.py` file) is under the Mozilla Public License 2.0, in `LICENSE
 The written kit and everything else (the markdown, the templates, the methods, the examples and the plain-text records and cases) is under Creative Commons Attribution-ShareAlike 4.0, in `LICENSE-docs`. Adapt it freely, credit the source, and share adapted versions under the same terms.
 
 What your own table writes with the kit is yours, under whatever terms you choose.
+
+## Taking part
+
+Read `CONTRIBUTING.md` to help, and `CODE_OF_CONDUCT.md` for how we treat each other.
 
 ## Stewardship
 
