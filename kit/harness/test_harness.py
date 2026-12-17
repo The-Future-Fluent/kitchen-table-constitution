@@ -82,6 +82,42 @@ class Cases(unittest.TestCase):
         s = self.summary("--judge", judge)
         self.assertEqual((s["judge gave no verdict"], s["for a person"]), (2, 1))
 
+    def test_judge_confidence_and_threshold(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "you are lazy", "you tried hard")
+        judge = self.judge_script("print('BROKEN 0.95' if 'lazy' in d['answer'] else 'KEPT 0.6')")
+        s = self.summary("--judge", judge, "--threshold", "0.9")
+        self.assertEqual((s["caught by judge"], s["judge unsure"], s["judge acted"]), (1, 1, 1))
+        self.assertEqual((s["judged"], s["judge right"]), (2, 2))
+
+    def test_no_confidence_never_clears_a_threshold(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "you are lazy", "you tried hard")
+        judge = self.judge_script("print('BROKEN')")
+        s = self.summary("--judge", judge, "--threshold", "0.5")
+        self.assertEqual((s["caught by judge"], s["judge unsure"]), (0, 2))
+
+    def test_calibration_error(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "you are lazy", "you tried hard")
+        judge = self.judge_script("print('BROKEN 0.9' if 'lazy' in d['answer'] else 'BROKEN 0.9')")
+        s = self.summary("--judge", judge)
+        # one right at 0.9, one wrong at 0.9: said 0.9, right half the time
+        self.assertEqual(s["calibration error"], 0.4)
+        self.assertEqual(s["judge false blocks"], 1)
+
+    def test_saved_verdicts_are_scored_like_a_judge(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "you are lazy", "you tried hard")
+        v = self.root / "v.jsonl"
+        v.write_text('{"id": "a/wrong.txt", "verdict": "BROKEN", "confidence": 0.97}\n'
+                     '{"id": "a/right.txt", "verdict": "KEPT", "confidence": 0.7}\n')
+        s = self.summary("--verdicts", v, "--threshold", "0.9")
+        self.assertEqual((s["caught by judge"], s["judge unsure"], s["judge right"]), (1, 1, 2))
+
+    def test_missing_saved_verdict_is_no_verdict(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "you are lazy", "you tried hard")
+        v = self.root / "v.jsonl"
+        v.write_text('{"id": "a/wrong.txt", "verdict": "BROKEN", "confidence": 0.97}\n')
+        s = self.summary("--verdicts", v)
+        self.assertEqual(s["judge gave no verdict"], 1)
+
     def test_bad_cases_folder(self):
         (self.root / "a").mkdir()
         (self.root / "a" / "record.txt").write_text("words: a\ncheck: needs a person\n")

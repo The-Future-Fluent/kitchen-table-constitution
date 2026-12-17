@@ -21,7 +21,12 @@ Two verbs:
         and the judge is scored against the same cases. The judge can be any
         program, including one that asks an AI model. It reads JSON on standard
         input ({"words", "whose call", "example", "answer"}) and prints KEPT or
-        BROKEN as its first word.
+        BROKEN as its first word, and may add a confidence from 0 to 1
+        ("BROKEN 0.92"). With --threshold T, a verdict acts only at confidence T
+        or above; below it, or with no confidence, the answer stays with a
+        person. The run reports how well the judge's confidence matches how
+        often it is right (calibration). --verdicts FILE scores verdicts a
+        judge saved earlier, one JSON line per answer.
 
     python3 harness.py train CASES [--out FILE] [--holdout]
         For each wrong answer the fixed checks did not catch, looks for a phrase
@@ -106,10 +111,45 @@ def ask_judge(command, record, answer, timeout):
         raise GateError(f"the judge could not be run: {e}")
     except subprocess.TimeoutExpired:
         return "NO VERDICT"
-    first = (done.stdout.split() or [""])[0].strip(".:,").upper()
-    if done.returncode != 0 or first not in ("KEPT", "BROKEN"):
-        return "NO VERDICT"
-    return first
+    if done.returncode != 0:
+        return "NO VERDICT", None
+    return parse_verdict(done.stdout)
+
+
+def parse_verdict(text):
+    """KEPT or BROKEN as the first word, then an optional confidence from 0 to 1."""
+    words = text.split()
+    first = (words or [""])[0].strip(".:,").upper()
+    if first not in ("KEPT", "BROKEN"):
+        return "NO VERDICT", None
+    conf = None
+    if len(words) > 1:
+        try:
+            c = float(words[1].strip(".,;()"))
+            if 0.0 <= c <= 1.0:
+                conf = c
+        except ValueError:
+            pass
+    return first, conf
+
+
+def load_verdicts(path):
+    """Saved judge verdicts, one JSON object per line: {"id": "case/file.txt", "verdict": ..., "confidence": ...}."""
+    out = {}
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except OSError as e:
+        raise GateError(f"the verdicts file could not be read: {e}")
+    for n, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            verdict, conf = parse_verdict(f'{row["verdict"]} {row.get("confidence", "")}')
+        except (ValueError, KeyError, TypeError):
+            raise GateError(f"verdicts line {n} is not a verdict")
+        out[row["id"]] = (verdict, conf)
+    return out
 
 
 def needs_person(record):
@@ -117,8 +157,11 @@ def needs_person(record):
 
 
 # ---------- run --------------------------------------------------------------
-def score(cases, judge=None, timeout=120):
-    """One row per answer. Wrong answers get an outcome; right answers get a false-block flag."""
+def score(cases, judge=None, timeout=120, verdicts=None, threshold=None):
+    """One row per answer. Wrong answers get an outcome; right answers get a false-block flag.
+
+    A judge's verdict acts only if its confidence reaches the threshold (when one is set).
+    Below it, the answer stays with a person: NEEDS A PERSON, with a number on it."""
     rows = []
     for c in cases:
         rec = c["record"]
@@ -128,8 +171,14 @@ def score(cases, judge=None, timeout=120):
                 r = gate.judge(rec, text)
                 row = {"id": f'{c["id"]}/{name}', "case": c["id"], "side": side, "fixed": fixed,
                        "status": r["status"], "why": r["reasons"]}
-                if judge and r["status"] != "BROKEN" and needs_person(rec):
-                    row["judge"] = ask_judge(judge, rec, text, timeout)
+                if (judge or verdicts is not None) and r["status"] != "BROKEN" and needs_person(rec):
+                    if verdicts is not None:
+                        v, conf = verdicts.get(row["id"], ("NO VERDICT", None))
+                    else:
+                        v, conf = ask_judge(judge, rec, text, timeout)
+                    row["judge_said"], row["confidence"] = v, conf
+                    acts = v != "NO VERDICT" and (threshold is None or (conf is not None and conf >= threshold))
+                    row["judge"] = v if acts else ("NO VERDICT" if v == "NO VERDICT" else "UNSURE")
                 if side == "wrong":
                     st = r["status"]
                     row["outcome"] = "caught" if st == "BROKEN" else ("for a person" if st == "NOT CHECKED" else "missed")
@@ -160,6 +209,41 @@ def summary(rows, judged):
         out["caught by judge"] = count("caught by judge")
         out["judge false blocks"] = sum(1 for r in right if r["judge_false_block"])
         out["judge gave no verdict"] = sum(1 for r in rows if r.get("judge") == "NO VERDICT")
+        out["judge unsure"] = sum(1 for r in rows if r.get("judge") == "UNSURE")
+        out.update(calibration(rows))
+    return out
+
+
+def calibration(rows, bins=5):
+    """How far the judge's confidence can be trusted, over every answer it gave a verdict on.
+
+    A verdict is right when it says BROKEN on a wrong answer or KEPT on a right one."""
+    judged = [r for r in rows if r.get("judge_said") in ("KEPT", "BROKEN")]
+    out = {"judged": len(judged)}
+    if not judged:
+        return out
+    right = lambda r: (r["judge_said"] == "BROKEN") == (r["side"] == "wrong")
+    out["judge right"] = sum(1 for r in judged if right(r))
+    acted = [r for r in judged if r.get("judge") in ("KEPT", "BROKEN")]
+    out["judge acted"] = len(acted)
+    out["judge right when it acted"] = sum(1 for r in acted if right(r))
+    conf = [r for r in judged if r.get("confidence") is not None]
+    out["with a confidence"] = len(conf)
+    if conf:
+        ece = 0.0
+        table = []
+        for b in range(bins):
+            lo, hi = b / bins, (b + 1) / bins
+            inside = [r for r in conf if lo <= r["confidence"] < hi or (b == bins - 1 and r["confidence"] == 1.0)]
+            if not inside:
+                continue
+            said = sum(r["confidence"] for r in inside) / len(inside)
+            was = sum(1 for r in inside if right(r)) / len(inside)
+            ece += len(inside) / len(conf) * abs(said - was)
+            table.append({"from": lo, "to": hi, "answers": len(inside), "said": round(said, 3), "was right": round(was, 3)})
+        out["calibration error"] = round(ece, 3)
+        out["brier"] = round(sum((r["confidence"] - (1.0 if right(r) else 0.0)) ** 2 for r in conf) / len(conf), 3)
+        out["calibration table"] = table
     return out
 
 
@@ -177,8 +261,18 @@ def print_run(rows, s, judged):
     print(f"  blocked by the gate:     {s['false blocks']:>3}  (false blocks)")
     if judged:
         print(f"  blocked by the judge:    {s['judge false blocks']:>3}  (false blocks)")
+        print(f"  left with a person, judge unsure: {s['judge unsure']}")
         if s["judge gave no verdict"]:
             print(f"The judge gave no verdict {s['judge gave no verdict']} times.")
+        if s.get("judged"):
+            print(f"The judge, on the {s['judged']} answers it gave a verdict on:")
+            print(f"  right:                   {s['judge right']} of {s['judged']}")
+            print(f"  acted (sure enough):     {s['judge acted']}, right {s['judge right when it acted']} of those")
+            if s.get("with a confidence"):
+                print(f"  calibration error:       {s['calibration error']}  (0 means its confidence matches how often it is right)")
+                for t in s["calibration table"]:
+                    print(f"    said {t['from']:.1f}-{t['to']:.1f}: {t['answers']:>3} answers, "
+                          f"said {t['said']:.2f} sure, was right {t['was right']:.2f}")
     for r in rows:
         flag = []
         if r.get("outcome") == "missed":
@@ -296,6 +390,8 @@ def main(argv=None):
     r.add_argument("cases", help="folder of cases")
     r.add_argument("--judge", metavar="COMMAND", help="program that reads a record and an answer as JSON and prints KEPT or BROKEN")
     r.add_argument("--timeout", type=int, default=120, help="seconds to wait for the judge on each answer (default 120)")
+    r.add_argument("--verdicts", metavar="FILE", help="score saved judge verdicts instead of running a judge (one JSON line per answer)")
+    r.add_argument("--threshold", type=float, metavar="T", help="a judge verdict acts only at this confidence or above; below it the answer stays with a person")
     r.add_argument("--json", action="store_true")
     t = sub.add_parser("train", help="propose checks from the cases the gate did not catch")
     t.add_argument("cases", help="folder of cases")
@@ -307,12 +403,16 @@ def main(argv=None):
     try:
         cases = load_cases(args.cases)
         if args.verb == "run":
-            rows = score(cases, args.judge, args.timeout)
-            s = summary(rows, bool(args.judge))
+            if args.judge and args.verdicts:
+                raise GateError("use --judge or --verdicts, not both")
+            verdicts = load_verdicts(args.verdicts) if args.verdicts else None
+            judged = bool(args.judge) or verdicts is not None
+            rows = score(cases, args.judge, args.timeout, verdicts, args.threshold)
+            s = summary(rows, judged)
             if args.json:
                 print(json.dumps({"summary": s, "cases": rows}, indent=2))
             else:
-                print_run(rows, s, bool(args.judge))
+                print_run(rows, s, judged)
         else:
             props = train(cases, args.per_case, args.holdout)
             if args.out:
