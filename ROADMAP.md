@@ -1,6 +1,6 @@
 # Roadmap for the fellowship year
 
-DRAFT, Dec 17, 2026. The order is the plan. Dates are set by the person who leads this work.
+DRAFT, Dec 17, 2026. Steps 1 to 4 build on each other. Step 5, the tables, starts in the second quarter and runs alongside steps 2 to 4, so the dataset and the judge are built from the tables' own sessions. Dates are set by the person who leads this work.
 
 What exists today is on `main`: the kit, the gate (PASS, NEEDS A PERSON or BLOCKED), the harness that scores the gate and any judge, and the first counts in `FINDINGS.md`. The measure throughout is persistence: does a rule a person wrote still hold weeks later, checked against real sessions and real files, never the AI's own report.
 
@@ -44,7 +44,7 @@ A judge on an open model the table runs itself reads a record and an answer and 
 
 ## 5. Tables of many
 
-Run the kit with households and community groups who want different things from the same AI, starting with the people least keen on AI being used at all. Their records, cases and corrections stay theirs. The shared parts of this repo move to co-maintainers, then to a steward body.
+Run the kit with households and community groups who want different things from the same AI, starting with the people least keen on AI being used at all. Their records, cases and corrections stay theirs. The shared parts of this repo move to co-maintainers, then to a council of seven.
 
 **Done when:** at least one table of many has written its own constitution, run the gate on its own AI, and decided for itself what to share.
 
