@@ -44,7 +44,7 @@ A judge on an open model the table runs itself reads a record and an answer and 
 
 ## 5. Tables of many
 
-Run the kit with households and community groups who want different things from the same AI, starting with the people least keen on AI being used at all. Their records, cases and corrections stay theirs. The shared parts of this repo move to co-maintainers, then to a steward body.
+Run the kit with households and community groups who want different things from the same AI, starting with the people least keen on AI being used at all. Their records, cases and corrections stay theirs. The shared parts of this repo move to co-maintainers, then to a council of seven.
 
 **Done when:** at least one table of many has written its own constitution, run the gate on its own AI, and decided for itself what to share.
 
