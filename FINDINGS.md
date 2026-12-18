@@ -35,7 +35,7 @@ Ten of the 97 chats were drawn at random (Python `random.Random(20261217).sample
 
 Sessions that opened by reading her full working agreement held 14 times and broke 0. Those sessions were also short and routine, so that is not yet a fair comparison.
 
-Labels: one reader (Claude) marked these, not blind. The person whose rules they are has not yet ruled on the 6 breaks. Until she does, treat these as a first read, not ground truth.
+Labels: Claude marked every moment first, not blind. Then the person whose rules they are ruled on each break Claude found, and confirmed all 6. That includes a slip the AI caught and corrected itself a turn later: she counts a late self-correction as a break. So the 6 breaks are labelled by her. The 35 holds are still Claude's reads and have not been ruled on.
 
 ## 3. A rule can hold and still be wrong
 
@@ -55,6 +55,6 @@ Same agent, same kind of task, one day apart: failing, then holding, because the
 
 - **Whether a rule was loaded, for every rule.** The chat history shows which skills a chat loaded (by name only, not their text or version) and which documents it read. It does not hold her standing preferences or project instructions, so rules kept there can't be checked for "was it loaded" yet.
 - **More than one person.** This is one person's rules. No table of many has run the method yet.
-- **Ground truth.** See the labels note above.
+- **Ground truth for the holds.** Only the breaks have been ruled on by the person. See the labels note above.
 
 How the gate and the harness in this repo score answers against a table's records, including a first judge run, is in `kit/harness/README.md`. What comes next is in `ROADMAP.md`.
