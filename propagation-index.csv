@@ -3,8 +3,8 @@ skills-count,public pages,README.md,There are three method skills,Three instruct
 licence,public pages,README.md,"Code is MPL 2.0, the written kit is CC BY-SA 4.0",Mozilla Public License 2.0,"Not chosen yet, so the shared parts are not licensed for reuse today",the author's call,the author,2026-12-17,Chosen Dec 17
 licence,files,LICENSE,The code licence is MPL 2.0,Mozilla Public License Version 2.0,,the author's call,the author,2026-12-17,
 licence,files,LICENSE-docs,The written kit is CC BY-SA 4.0,Attribution-ShareAlike 4.0 International,,the author's call,the author,2026-12-17,
-who-has-run-it,public pages,README.md,Only one person has run the method so far,No table of many has run this yet,,the author's call,the author,2026-12-16,Changes when a first table runs it
-who-has-run-it,public pages,README.md,Only one person has run the method so far,It has not yet run at a table of many,,the author's call,the author,2026-12-16,
+who-has-run-it,public pages,README.md,Clients and communities have run the method in led sessions,Clients and communities have run the method in led sessions since May 2026,,the author's call,the author,2026-12-16,Changes when a first table runs it
+who-has-run-it,public pages,README.md,The gate has not yet run at a table of many,The gate has not yet run at a table of many,,the author's call,the author,2026-12-16,
 second-order-command,public pages,README.md,The command is listed and shown,python3 second_order.py example/index.csv --topic quiet-hours --sweep,,edit in place,the author,2026-12-16,
 second-order-command,skills,methods/method-second-order/SKILL.md,The skill points to the command,kit/second-order/second_order.py,,edit in place,the author,2026-12-16,
 gate-command,public pages,README.md,The gate is listed and shown,python3 gate.py example/records example/answers/blocked.txt,,edit in place,the author,2026-12-16,

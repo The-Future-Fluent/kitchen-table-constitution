@@ -35,7 +35,7 @@ python3 ktc.py second-order propagation-index.csv --all # does a decision hold i
 
 ## What it is for
 
-No table of many has run this yet. These are the things it is built to make possible:
+These are the things it is built to make possible:
 
 - A household writes down which decisions the AI is never allowed to make for them.
 - A community group keeps a plain table of each time the AI went wrong and the rule the group agreed on afterward.
@@ -114,11 +114,11 @@ The first answer breaks nothing, but waits for a person, because one record has 
 
 ## Where this stands
 
-One person has run the method with her AI system since late October 2026. The worked example shows what that produced. `FINDINGS.md` has the first counts of whether her rules held across weeks of real sessions, and `ROADMAP.md` has what comes next. It has not yet run at a table of many.
+Clients and communities have run the method in led sessions since May 2026. The files here come from one person's daily use with her AI system since late October 2026. The worked example shows what that produced. `FINDINGS.md` has the first counts of whether her rules held across weeks of real sessions, and `ROADMAP.md` has what comes next. The gate has not yet run at a table of many.
 
 ## Who holds the power
 
-What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the methods) are meant to be held with the people who run them: first as co-maintainers, later through a steward body. Neither exists yet.
+What your table writes is yours. Nobody here can change it. The shared parts in this repo (the kit, the templates, the methods) are meant to be held with the people who run them: first as co-maintainers, later through a council of seven. Neither exists yet.
 
 ## Licence
 

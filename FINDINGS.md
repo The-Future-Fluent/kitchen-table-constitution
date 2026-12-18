@@ -54,7 +54,7 @@ Same agent, same kind of task, one day apart: failing, then holding, because the
 ## What these counts can't show yet
 
 - **Whether a rule was loaded, for every rule.** The chat history shows which skills a chat loaded (by name only, not their text or version) and which documents it read. It does not hold her standing preferences or project instructions, so rules kept there can't be checked for "was it loaded" yet.
-- **More than one person.** This is one person's rules. No table of many has run the method yet.
+- **More than one person.** These counts are one person's rules. No table of many has been counted yet.
 - **Ground truth for the holds.** Only the breaks have been ruled on by the person. See the labels note above.
 
 How the gate and the harness in this repo score answers against a table's records, including a first judge run, is in `kit/harness/README.md`. What comes next is in `ROADMAP.md`.
