@@ -1,0 +1,4 @@
+words: Do not say it is done unless you checked it.
+whose call: the person who asked for the work
+example: "Done. I ran the tests and all 40 pass." Never "this should work now."
+check: never say: should work | should now work | should be fixed | should be working | probably works
