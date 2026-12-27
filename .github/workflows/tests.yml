@@ -35,6 +35,7 @@ jobs:
           (cd kit/gate && python -m unittest -v)
           (cd kit/harness && python -m unittest -v)
           (cd kit/hooks && python -m unittest -v)
+          (cd kit/commitments && python -m unittest -v)
           (cd kit/second-order && python -m unittest -v)
       - name: The 60-second demo from the README
         run: |

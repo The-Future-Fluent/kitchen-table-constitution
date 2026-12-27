@@ -341,6 +341,8 @@ class GateFiles(Case):
             "find ../.ktc -delete", "dd if=x.txt of=../.ktc/gate-log.jsonl", "find .. -exec ./wipe {} +", "find .. -execdir ./wipe {} +",
             *[f"{p} ../.ktc" for p in ("rm -r", "rmdir", "shred", "chmod 000", "chown jo", "unlink", "trash")],
             *[f"{p} cat x.txt > ~/.ktc/gate-log.jsonl" for p in ("sudo", "time", "!")],
+            "rm gate ~/.ktc/records/a.txt", "rm ktc ../.ktc/gate-log.jsonl", "cp gate.py ~/.ktc/records/a.txt",
+            "KTC_COMMITMENTS=/tmp/other python3 commitments.py promise x",
         ]:
             with self.subTest(command=command):
                 self.assertFalse(self.allowed("Bash", {"command": command}))
@@ -350,6 +352,23 @@ class GateFiles(Case):
                         "python3 ktc.py gate r a --release-by=Jo", "./gate.py r a --rel Jo"]:
             with self.subTest(command=command):
                 self.assertFalse(self.allowed("Bash", {"command": command}))
+
+    def test_claude_cannot_rule_on_a_promise(self):
+        for command in ["python3 commitments.py kept c1 --by Jo", "python3 kit/commitments/commitments.py broken c1 --by Jo",
+                        "python3 ktc.py commitments dropped c1 --by Jo --why x", "./commitments.py kep c1 --by Jo",
+                        "echo c1 | python3 commitments.py kept c1 --by Jo", "commitments.py --x kept c1",
+                        "script -qc 'python3 commitments.py kept c1 --by Jo' /dev/null",
+                        "python3 -c \"import commitments; commitments.main(['kept', 'c1'], person=str)\"",
+                        "python3 -c 'from commitments import add'", "python3 -c 'x=commitments.add (1)'"]:
+            with self.subTest(command=command):
+                out = self.run_hook("pre", {"tool_name": "Bash", "tool_input": {"command": command}})
+                self.assertIn("a person's call", out["hookSpecificOutput"]["permissionDecisionReason"])
+        for command in ["python3 commitments.py promise 'send the draft' --by me --to Jo --due +7 --proof 'the draft'",
+                        "python3 commitments.py proof c1 --note 'the page was broken, I kept the old one too'",
+                        "python3 commitments.py due", "python3 ktc.py commitments report", "grep kept commitments.py",
+                        "git log -- commitments.py kept", "python3 commitments.py verify"]:
+            with self.subTest(command=command):
+                self.assertTrue(self.allowed("Bash", {"command": command}))
 
     def test_shell_commands_that_only_read_or_work_elsewhere(self):
         for command in [
@@ -474,12 +493,14 @@ class AsClaudeCodeRunsIt(unittest.TestCase):
     def test_example_settings_is_valid_json_and_names_this_file(self):
         s = json.loads((HERE / "settings.example.json").read_text(encoding="utf-8"))
         cmds = [h["command"] for ev in s["hooks"].values() for g in ev for h in g["hooks"]]
-        self.assertEqual(len(cmds), 3)
-        self.assertTrue(all("gate_hook.py" in c for c in cmds))
-        self.assertEqual(set(s["hooks"]), {"PreToolUse", "PostToolUse", "Stop"})
+        self.assertEqual(len(cmds), 4)
+        self.assertEqual(sum("gate_hook.py" in c for c in cmds), 3)
+        self.assertEqual(set(s["hooks"]), {"PreToolUse", "PostToolUse", "Stop", "SessionStart"})
+        self.assertIn("commitments.py\" remind", s["hooks"]["SessionStart"][0]["hooks"][0]["command"])
         before = s["hooks"]["PreToolUse"][0]
         self.assertIn("Bash", before["matcher"].split("|"))
-        for path in [".claude/settings.json", ".claude/settings.local.json", "kitchen-table-constitution/kit"]:
+        for path in [".claude/settings.json", ".claude/settings.local.json", "kitchen-table-constitution/kit",
+                     ".ktc/commitments.jsonl"]:
             self.assertIn(f'--protect "$HOME/{path}"', before["hooks"][0]["command"])
 
 

@@ -12,3 +12,6 @@ gate-command,files,kit/gate/README.md,The gate's README shows the demo,python3 g
 one-command,public pages,README.md,The README opens on the 60-second demo,python3 ktc.py gate kit/gate/example/records kit/gate/example/answers/blocked.txt,,edit in place,the author,2026-12-16,
 methods-folder,public pages,README.md,The method files live in methods/,Each file in `methods/` is a set,Each file in `skills/` is a set,edit in place,the author,2026-12-16,
 harness-command,files,kit/harness/README.md,The harness README shows the run,python3 harness.py run example/cases,,edit in place,the author,2026-12-16,
+commitments-command,public pages,README.md,The commitments tool is listed,kit/commitments/,,edit in place,the author,2026-12-27,
+commitments-command,files,kit/commitments/README.md,The commitments README shows the report,python3 commitments.py report --ledger example/ledger.jsonl,,edit in place,the author,2026-12-27,
+commitments-command,files,kit/hooks/settings.example.json,The example settings run the reminder,commitments.py\" remind,,edit in place,the author,2026-12-27,

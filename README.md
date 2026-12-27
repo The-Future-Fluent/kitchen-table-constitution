@@ -26,11 +26,12 @@ python3 ktc.py gate kit/gate/example/records kit/gate/example/answers/good.txt
 
 Nothing in it breaks a record, but the gate does not call it a PASS. The value about the kids has no fixed check, so the result is NEEDS A PERSON, and the answer waits until a parent reads it and releases it with `--release-by`. The gate checks wording. It does not judge meaning, and it says so.
 
-The same command has two more verbs:
+The same command has three more verbs:
 
 ```
 python3 ktc.py grade                                   # does a filled-in kit have its parts, and no private details?
 python3 ktc.py second-order propagation-index.csv --all # does a decision hold in every place it has to?
+python3 ktc.py commitments report --ledger kit/commitments/example/ledger.jsonl  # were promises kept, week by week?
 ```
 
 ## What it is for
@@ -46,10 +47,11 @@ These are the things it is built to make possible:
 
 | Folder | What it holds |
 |---|---|
-| `ktc.py` | One command with three verbs: `grade`, `gate` and `second-order`. Each verb is also its own program under `kit/`. |
+| `ktc.py` | One command with four verbs: `grade`, `gate`, `second-order` and `commitments`. Each verb is also its own program under `kit/`. |
 | `kit/` | The kit: one constitution to fill in, one audit, three closing questions. Plain markdown that any model can read. |
 | `kit/gate/` | The gate: checks an AI's answer against your own records. It passes an answer only when every record was kept by a fixed check, holds back one that breaks a record or needs a person, and logs every result and release. |
 | `kit/hooks/` | The gate inside Claude Code: hooks that check what Claude is about to write, send or call done, and its final answer, against your records. |
+| `kit/commitments/` | Promises that last longer than one answer: each has an owner, a date and the proof wanted, and stays open until a person rules on it. The one who promised cannot rule, and silence is never counted as kept. |
 | `kit/harness/` | Scores the gate on real cases (caught, missed, left for a person, good answers wrongly blocked), scores any judge program the same way, and proposes new checks from what the gate missed. |
 | `kit/grader/` | A small script that checks a kit has the parts it needs, and stops on IDs, emails, links and any name on your own blocklist. It does not judge what you wrote. |
 | `kit/second-order/` | A small command that looks a changed decision up in a fixed index and checks every place it has to hold. It reads plain files, uses no AI model and changes nothing. |

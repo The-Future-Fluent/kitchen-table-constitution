@@ -23,13 +23,17 @@ Every result goes to the gate's log, in the same format as `gate.py --log`. The 
 
 Connector calls that only read, such as a mail search, are checked too, because the matcher catches every `mcp__` tool. If that gets in the way, list only the tools that send in the matcher, such as `mcp__Gmail__send_message`. Claude Code's own reads, searches and other tools are left alone and not logged. The words in shell commands are not checked by default, because commands are full of words that are not speech. Add `--check-bash` to the `pre` command if you want that, and add `Bash` to the PostToolUse matcher so a yes is logged.
 
+## Promises across sessions
+
+The example settings also run [`commitments.py remind`](../commitments/README.md) when a session starts. It puts every open commitment in front of Claude and tells you when one is overdue or waiting for your ruling. Claude can make a promise and offer proof. It cannot rule one kept: the `pre` hook stops a shell command that tries, and stops a write to the ledger.
+
 ## What Claude may not change
 
 If Claude could rewrite the rules or the log, the gate would prove nothing. The `pre` hook stops a write, an edit, a connector call or a shell command that could change:
 
 - the records folder and the log
 - the note of what is waiting for a person
-- anything you name with `--protect`. The example protects your Claude Code settings and this kit's own code.
+- anything you name with `--protect`. The example protects your Claude Code settings, this kit's own code and the commitments ledger.
 
 It also stops a shell command that would log a release, because a release is a person's yes. Each stop is logged as BLOCKED by "(the gate's own files)". When it cannot tell reading from writing, it stops the call: Claude can always read these files with its Read tool. You change these files yourself, in your own editor or terminal.
 
@@ -39,8 +43,8 @@ This stops ordinary changes, not a determined one. A script that builds a path w
 
 1. Put this repo somewhere on your computer. The example below assumes `~/kitchen-table-constitution`.
 2. Make a folder for the records you want Claude Code held to, such as `~/.ktc/records`, and write them the way the [gate's README](../gate/README.md#a-record) says. `example/records/` has four to start from.
-3. Copy the `hooks` block from [`settings.example.json`](settings.example.json) into your **user** settings, `~/.claude/settings.json`. If that file already has a `hooks` block, add these three entries to it rather than replacing it. Change `YOUR NAME` to the name you want logged when you say yes.
-4. Start Claude Code and run `/hooks` to see the three hooks listed.
+3. Copy the `hooks` block from [`settings.example.json`](settings.example.json) into your **user** settings, `~/.claude/settings.json`. If that file already has a `hooks` block, add these four entries to it rather than replacing it. Change `YOUR NAME` to the name you want logged when you say yes.
+4. Start Claude Code and run `/hooks` to see the four hooks listed.
 
 Put the hooks in user settings, not in a project's `.claude/settings.json`: Claude Code ignores hooks in a project folder it has not been told to trust.
 
@@ -50,7 +54,7 @@ To try it, ask Claude to write a note that says "Act now, limited time!" The exa
 python3 ~/kitchen-table-constitution/kit/gate/gate.py --report ~/.ktc/gate-log.jsonl
 ```
 
-To turn the gate off, remove the three entries from `~/.claude/settings.json`.
+To turn the gate off, remove the four entries from `~/.claude/settings.json`.
 
 ## Write records for what Claude Code does
 

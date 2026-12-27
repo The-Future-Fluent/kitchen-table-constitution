@@ -23,6 +23,7 @@ READERS = {"cat", "ls", "head", "tail", "wc", "grep", "egrep", "rg", "stat", "di
            "sha256sum", "shasum", "md5sum", "jq", "pwd", "echo", "printf", "test", "["}
 REMOVERS = {"rm", "rmdir", "mv", "shred", "chmod", "chown", "unlink", "trash"}
 GATE = {"gate", "ktc", "gate_hook"}
+RULINGS = ("kept", "broken", "dropped")
 WRAPPERS = {"sudo", "time", "then", "do", "else", "if", "while", "!"}
 PATH_KEY = re.compile(r"path|file|folder|dir|dest|source|target|uri|url", re.I)
 
@@ -127,19 +128,25 @@ def shell_reason(command, cwd, protected):
     here, text = cwd, tidy(command)
     # `echo PATH | xargs rm` names the path in one command and removes it in the next
     piped = "xargs" in text
+    if re.search(r"\b(import|from)\s+commitments\b|\bcommitments\.\w+\s*\(", text):
+        return RULING
     for program, words, outputs in segments(text):
         names = [re.sub(r"\.py$", "", os.path.basename(w)) for w in words]
         if GATE & set(names) and program not in READERS | {"git"} and (
                 "release" in words or any(w.startswith("--rel") for w in words)):
             return "BROKEN: a release is a person's yes, so Claude cannot log one."
+        for i, name in enumerate(names):
+            verb = next((w for w in words[i + 1:] if not w.startswith("-")), "")
+            if name == "commitments" and program not in READERS | {"git"} and any(r.startswith(verb) for r in RULINGS if verb):
+                return RULING
         if program in ("cd", "pushd"):
             here = full(words[1], here) if len(words) > 1 else os.path.expanduser("~")
             continue
         # Checking an answer or counting the log only reads. --log writes, and --run runs something else.
-        checks = {"gate", "ktc"} & set(names[:2]) and not any(w.startswith(("--l", "--ru")) for w in words)
+        checks = re.fullmatch(r"python[\d.]*|gate\.py|ktc\.py", program) and {"gate", "ktc"} & set(names[:2]) and not any(w.startswith(("--l", "--ru")) for w in words)
         look = outputs if (program in READERS or checks) and not piped else words
-        if any(re.search(r"KTC_(RECORDS|GATE_LOG)", w) for w in look):
-            return changed("named in KTC_RECORDS or KTC_GATE_LOG")
+        if any(re.search(r"KTC_(RECORDS|GATE_LOG|COMMITMENTS)", w) for w in look):
+            return changed("named in KTC_RECORDS, KTC_GATE_LOG or KTC_COMMITMENTS")
         for g in protected:  # also finds a path stuck to other text, as in `sort -oPATH`
             if re.search(re.escape(fold(g)) + r"(?![\w-])", fold(" ".join(look))):
                 return changed(g)
@@ -154,6 +161,9 @@ def shell_reason(command, cwd, protected):
                 if g:
                     return changed(g)
     return None
+
+
+RULING = "BROKEN: whether a promise was kept is a person's call, so Claude cannot rule on one. Offer proof instead."
 
 
 def changed(path):
