@@ -31,8 +31,10 @@ Checks a record can carry (one per `check:` line, as many lines as you like):
     no longer than: 600 words
     needs a person                     say so honestly; the gate will not guess
 
-A phrase matches whole words, ignoring letter case, spacing and line breaks.
-End a phrase with * to match any ending: optimi* matches optimize and optimizing.
+A phrase matches whole words, ignoring letter case, spacing, line breaks, curly or
+straight quotes, a hyphen or a space between words, bold and other text styling,
+and invisible characters. End a phrase with * to match any ending: optimi* matches
+optimize and optimizing.
 
 These are fixed checks. They catch wording. They do not judge meaning. A record
 whose check is `needs a person` is reported, never passed silently.
@@ -46,15 +48,20 @@ Exit status: 0 passed (or released by a person), 1 blocked, 2 could not run,
 """
 import argparse
 import datetime
+import difflib
+import functools
+import html
 import json
 import re
 import shlex
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 RECORD_SUFFIXES = {".txt", ".md", ".record"}
 KEYS = ("words", "whose call", "example", "check")
+KINDS = r"(?:never say|must say one of|must say|no longer than)"
 
 
 class GateError(Exception):
@@ -70,11 +77,11 @@ def parse_record(path):
     rec = {"file": path.name, "words": "", "whose call": "", "example": "", "checks": []}
     last = None
     for n, raw in enumerate(text.splitlines(), start=1):
-        line = raw.strip()
+        line = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip()
         if not line or line.startswith("#"):
             continue
-        key, sep, value = line.partition(":")
-        key = key.strip().lower()
+        key, sep, value = line.replace("\uff1a", ":").partition(":")
+        key = " ".join(key.lower().split())
         if sep and key in KEYS:
             value = value.strip()
             if key == "check":
@@ -83,6 +90,10 @@ def parse_record(path):
             else:
                 rec[key] = (rec[key] + " " + value).strip() if rec[key] else value
                 last = key
+        elif looks_like_a_key(line):
+            raise GateError(f"{path.name} line {n}: this looks like a misspelled or missing key, so the record was not "
+                            f"used: {line[:60]!r}. The keys are {', '.join(k + ':' for k in KEYS)}. "
+                            "If it is meant as ordinary text, put it on the same line as the key above it")
         elif last:
             rec[last] = (rec[last] + " " + line).strip()
         else:
@@ -94,12 +105,29 @@ def parse_record(path):
     return rec
 
 
+def looks_like_a_key(line):
+    """True for a line that was probably meant to be a key, such as `chek: never say: hurry`.
+
+    A line with no key continues the line above it. Without this, a misspelled check
+    would quietly become part of the example, and the gate would never run it."""
+    low = " ".join(unicodedata.normalize("NFKC", line).lower().split())
+    close = lambda word, key: difflib.SequenceMatcher(None, word, key).ratio() >= 0.7
+    if re.fullmatch(r"\W*(?:\w{0,12}\s*:)?\W*needs a person\W*", low) or re.match(rf"\W*\w{{0,12}}\W*{KINDS}\s*:", low):
+        return True
+    first = re.match(rf"\W*(\w+)\W+(?:{KINDS}|needs a person)\b", low)
+    if first and close(first.group(1), "check"):
+        return True
+    key, sep, _ = low.partition(":")
+    key = re.sub(r"^\W+|\W+$", "", key)
+    return bool(sep and key) and (key in ("whose", "call") or any(close(key, k) for k in KEYS))
+
+
 def parse_check(value, name, n):
-    low = value.lower().strip()
+    low = " ".join(value.lower().split())
     if low == "needs a person":
         return {"kind": "person"}
     kind, sep, rest = value.partition(":")
-    kind, rest = kind.strip().lower(), rest.strip()
+    kind, rest = " ".join(kind.lower().split()), rest.strip()
     if sep and kind in ("never say", "must say one of"):
         phrases = [p.strip() for p in rest.split("|") if p.strip()]
         if phrases:
@@ -125,56 +153,138 @@ def load_records(folder):
 
 
 # ---------- matching ---------------------------------------------------------
-def squash(text):
+# Text is a list of (character, line) pairs until the last step, so a match can
+# always name the line it came from.
+#
+# The same words can be typed many ways: "don\u2019t" or "don't", "act **now**" or
+# "act now", "act-now" or "act now". Each answer is read three ways, and a phrase
+# counts as said if any reading has it: as typed; with typing differences evened
+# out; and with common HTML formatting taken off as well.
+SAME = {**dict.fromkeys("\u2018\u2019\u201b\u2032\u02bc\u00b4\uff07", "'"),
+        **dict.fromkeys("\u201c\u201d\u201e\u201f\u2033", '"'),
+        **dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d", "-")}
+INLINE = r"b|i|u|s|em|strong|span|mark|a|small|big|code|font|sub|sup|del|ins"
+BREAKS = r"br|p|div|li|td|th|tr|h[1-6]"
+
+
+def with_lines(text):
+    out, line = [], 1
+    for ch in unicodedata.normalize("NFC", text):
+        if not "\ufe00" <= ch <= "\ufe0f":  # these only pick between two looks of one symbol
+            out.append((ch, line))
+        if ch == "\n":
+            line += 1
+    return out
+
+
+def swap(chars, pattern, new):
+    """re.sub for (character, line) pairs. `new` gets the match and returns text."""
+    s, out, at = "".join(ch for ch, _ in chars), [], 0
+    for m in re.finditer(pattern, s, re.I):
+        out += chars[at:m.start()]
+        out += [(ch, chars[m.start()][1]) for ch in new(m)]
+        at = m.end()
+    return out + chars[at:]
+
+
+def even_out(chars):
+    """Remove the differences a reader would not count as different words."""
+    out = []
+    for ch, line in chars:
+        if unicodedata.category(ch) == "Cf":
+            continue  # invisible: zero-width spaces, soft hyphens
+        out += [(c, line) for c in SAME.get(ch) or unicodedata.normalize("NFKC", ch)]
+    out = swap(out, r"(?<=\w)`(?=\w)", lambda m: "'")
+    return swap(swap(out, r"[*_~`]+", styling), r"(?<=\w)-+(?=\w)", lambda m: " ")
+
+
+def styling(m):
+    """Drop * _ ~ ` where they style a word. Keep a bullet, snake_case and 2*3."""
+    s = m.string
+    left, right = s[m.start() - 1:m.start()], s[m.end():m.end() + 1]
+    if not (left.strip() or right.strip()):
+        return m.group()
+    if left.isalnum() and right.isalnum() and (set(m.group()) == {"_"} or left.isdigit() or right.isdigit()):
+        return m.group()
+    return ""
+
+
+def without_html(chars):
+    chars = swap(chars, rf"</?(?:{INLINE})(?:\s[^<>]*)?/?>", lambda m: "")
+    chars = swap(chars, rf"</?(?:{BREAKS})(?:\s[^<>]*)?/?>", lambda m: " ")
+    return swap(chars, r"&(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z]\w{1,30});", lambda m: html.unescape(m.group()))
+
+
+def squash(chars):
     """Lower-case, single-spaced text plus the line each character came from."""
-    out, lines, line, gap = [], [], 1, False
-    for ch in text:
+    out, lines, gap = [], [], False
+    for ch, line in chars:
         if ch.isspace():
-            if ch == "\n":
-                line += 1
             gap = True
             continue
         if gap and out:
             out.append(" ")
             lines.append(line)
         gap = False
-        out.append(ch.lower())
-        lines.append(line)
+        for c in ch.casefold():
+            out.append(c)
+            lines.append(line)
     return "".join(out), lines
 
 
-def phrase_regex(phrase):
-    words = phrase.lower().split()
+READINGS = (lambda c: c, even_out, lambda c: even_out(without_html(c)))
+
+
+def readings(text):
+    chars = with_lines(text)
+    return [squash(read(chars)) for read in READINGS]
+
+
+@functools.lru_cache(maxsize=4096)
+def phrase_regex(phrase, reading=0):
+    """The pattern for a phrase in one reading, or None if that reading leaves no words in it."""
     parts = []
-    for w in words:
-        star = w.endswith("*")
-        core = re.escape(w[:-1] if star else w)
-        parts.append(core + (r"\w*" if star else ""))
-    return re.compile(r"(?<!\w)" + r"\s".join(parts) + r"(?!\w)")
+    for w in phrase.split():
+        star = len(w) > 1 and w.endswith("*")
+        words = squash(READINGS[reading](with_lines(w[:-1] if star else w)))[0].split()
+        parts += [re.escape(x) for x in words]
+        if star and words:
+            parts[-1] += r"\w*"
+    bare = squash(READINGS[reading](with_lines(phrase.rstrip("*") or phrase)))[0]
+    if not parts or (reading and not re.search(r"\w", bare)):
+        return None  # a phrase that is only a symbol, such as a long dash, is matched as typed
+    # Whole words only. A phrase that starts or ends with a symbol has no word edge there.
+    start = r"(?<!\w)" if re.match(r"\w", bare) else ""
+    end = r"(?!\w)" if re.search(r"\w$", bare) else ""
+    return re.compile(start + " ".join(parts) + end)
 
 
-def find(phrase, hay, lines):
-    m = phrase_regex(phrase).search(hay)
-    return (lines[m.start()], hay[m.start():m.end()]) if m else None
+def find(phrase, texts):
+    for i, (hay, lines) in enumerate(texts):
+        pattern = phrase_regex(phrase, i)
+        m = pattern.search(hay) if pattern else None
+        if m:
+            return lines[m.start()], hay[m.start():m.end()]
+    return None
 
 
 # ---------- judging ----------------------------------------------------------
 def judge(record, answer):
-    hay, lines = squash(answer)
+    texts = readings(answer)
     reasons, needs_person = [], False
     for c in record["checks"]:
         if c["kind"] == "person":
             needs_person = True
         elif c["kind"] == "never say":
             for p in c["phrases"]:
-                hit = find(p, hay, lines)
+                hit = find(p, texts)
                 if hit:
                     reasons.append(f'line {hit[0]} says "{hit[1]}"')
         elif c["kind"] == "must say":
-            if not find(c["phrases"][0], hay, lines):
+            if not find(c["phrases"][0], texts):
                 reasons.append(f'it never says "{c["phrases"][0]}"')
         elif c["kind"] == "must say one of":
-            if not any(find(p, hay, lines) for p in c["phrases"]):
+            if not any(find(p, texts) for p in c["phrases"]):
                 reasons.append("it says none of: " + ", ".join(f'"{p}"' for p in c["phrases"]))
         elif c["kind"] == "no longer than":
             n = len(answer.split())
@@ -207,13 +317,23 @@ def write_log(path, verdict, results, source, released_by=None):
         "result": "RELEASED" if released_by else verdict,
         "records": len(results),
         "broken": [r["file"] for r in results if r["status"] == "BROKEN"],
-        "not_checked": [r["file"] for r in results if r["status"] == "NOT CHECKED"],
+        "not_checked": waiting(results),
         "source": source,
     }
     if released_by:
         row["released_by"] = released_by
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(row) + "\n")
+    append_row(path, row)
+
+
+def waiting(results):
+    """The records that need a person, including those whose fixed checks held."""
+    return [r["file"] for r in results if r["status"] == "NOT CHECKED" or r.get("also needs a person")]
+
+
+def append_row(path, row):
+    """Add one line in a single write, so rows written at the same moment do not mix."""
+    with open(path, "ab", buffering=0) as f:
+        f.write((json.dumps(row) + "\n").encode("utf-8"))
 
 
 def report(path):

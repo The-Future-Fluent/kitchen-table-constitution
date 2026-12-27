@@ -3,6 +3,7 @@ import io
 import json
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -75,6 +76,30 @@ class Cases(unittest.TestCase):
         judge = self.judge_script("print('KEPT')")
         s = self.summary("--judge", judge)
         self.assertEqual(s["caught"], 1)
+
+    def test_a_judge_that_takes_too_long_is_counted_not_a_crash(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "mean", "kind")
+        judge = self.judge_script("import time; time.sleep(5); print('KEPT')")
+        s = self.summary("--judge", judge, "--timeout", "1")
+        self.assertEqual((s["for a person"], s["judge gave no verdict"]), (1, 2))
+
+    def test_a_slow_judge_started_by_a_shell_does_not_hold_things_up(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "mean", "kind")
+        start = time.monotonic()
+        s = self.summary("--judge", "sh -c 'sleep 20; echo KEPT'", "--timeout", "1")
+        self.assertEqual(s["judge gave no verdict"], 2)
+        self.assertLess(time.monotonic() - start, 10)
+
+    def test_the_judge_is_given_the_whole_record(self):
+        self.case("a", "words: kind\nwhose call: Jo\nexample: warm\ncheck: needs a person\n", "mean", "nice")
+        judge = self.judge_script("print('BROKEN' if (d['words'], d['whose call'], d['example']) == "
+                                  "('kind', 'Jo', 'warm') and d['answer'] == 'mean' else 'KEPT')")
+        self.assertEqual(self.summary("--judge", judge)["caught by judge"], 1)
+
+    def test_a_judge_that_fails_has_no_verdict(self):
+        self.case("a", "words: kind\ncheck: needs a person\n", "mean", "kind")
+        s = self.summary("--judge", self.judge_script("print('KEPT'); sys.exit(1)"))
+        self.assertEqual(s["judge gave no verdict"], 2)
 
     def test_judge_without_a_verdict_is_counted_not_guessed(self):
         self.case("a", "words: kind\ncheck: needs a person\n", "mean", "kind")

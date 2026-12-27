@@ -49,7 +49,7 @@ The checks the gate knows:
 | `no longer than: 150 words` | A length limit. |
 | `needs a person` | No fixed check fits. The gate reports it as NOT CHECKED, and the answer gets NEEDS A PERSON instead of PASS. |
 
-Phrases match whole words, ignoring case, spacing and line breaks. End a phrase with `*` to match any ending: `record*` matches record, recorded and recording. A `must say` check applies to every answer, so use it only for things every answer should say. The gate refuses a record it cannot read or a check it does not know, rather than skipping it.
+Phrases match whole words, ignoring case, spacing and line breaks. Typing differences do not hide a phrase: curly and straight quotes, a hyphen or a space between words, bold and other text styling, common HTML, and invisible characters all read the same. End a phrase with `*` to match any ending: `record*` matches record, recorded and recording. A `must say` check applies to every answer, so use it only for things every answer should say. The gate refuses a record it cannot read, a check it does not know, or a line that looks like a misspelled key (`chek:`), rather than skipping it.
 
 ## Put it in front of a model
 
@@ -68,6 +68,7 @@ Any model that runs from a command line works. The gate does not know or care wh
 ## What it does not do
 
 - It checks wording. It does not judge meaning. An answer can pass every fixed check and still miss what the table meant. That is why `needs a person` exists, and why an answer with such a record never gets a PASS on its own.
+- It does not catch the same idea in other words, or letters swapped for look-alikes from another alphabet. `never say: act now` does not catch "do it today".
 - It does not check that the person named in `--release-by` is the person whose call it is. The log records the name so the table can see it.
 - It does not send anything anywhere. It reads the records and the answer, and writes only the log you name.
 
