@@ -1,0 +1,4 @@
+words: Talk about the kids the way we would want them to hear it.
+whose call: the parents
+example: Name what a child did, never what a child is.
+check: needs a person

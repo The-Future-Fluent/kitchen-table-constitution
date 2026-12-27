@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|TodoWrite|TaskUpdate|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/kitchen-table-constitution/kit/hooks/gate_hook.py\" pre --records \"$HOME/.ktc/records\" --log \"$HOME/.ktc/gate-log.jsonl\" --person \"YOUR NAME\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|TodoWrite|TaskUpdate|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/kitchen-table-constitution/kit/hooks/gate_hook.py\" post --records \"$HOME/.ktc/records\" --log \"$HOME/.ktc/gate-log.jsonl\" --person \"YOUR NAME\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/kitchen-table-constitution/kit/hooks/gate_hook.py\" stop --records \"$HOME/.ktc/records\" --log \"$HOME/.ktc/gate-log.jsonl\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
