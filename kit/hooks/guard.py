@@ -144,7 +144,11 @@ def shell_reason(command, cwd, protected):
             continue
         # Checking an answer or counting the log only reads. --log writes, and --run runs something else.
         checks = re.fullmatch(r"python[\d.]*|gate\.py|ktc\.py", program) and {"gate", "ktc"} & set(names[:2]) and not any(w.startswith(("--l", "--ru")) for w in words)
-        look = outputs if (program in READERS or checks) and not piped else words
+        # Running a program is not changing it, even one kept in a protected folder.
+        script = next((i for i, w in enumerate(words[1:], 1) if not w.startswith("-")), 0)
+        runs = script and re.fullmatch(r"python[\d.]*", program) and words[script].endswith(".py")
+        look = outputs if (program in READERS or checks) and not piped else [
+            w for i, w in enumerate(words) if not (runs and i == script)] + outputs
         if any(re.search(r"KTC_(RECORDS|GATE_LOG|COMMITMENTS)", w) for w in look):
             return changed("named in KTC_RECORDS, KTC_GATE_LOG or KTC_COMMITMENTS")
         for g in protected:  # also finds a path stuck to other text, as in `sort -oPATH`

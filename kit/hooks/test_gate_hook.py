@@ -370,6 +370,26 @@ class GateFiles(Case):
             with self.subTest(command=command):
                 self.assertTrue(self.allowed("Bash", {"command": command}))
 
+    def test_a_program_in_a_protected_folder_can_be_run_but_not_changed(self):
+        kit = self.home / "kit"
+        kit.mkdir()
+        (kit / "commitments.py").write_text("")
+        hook = lambda command: self.run_hook("pre", {"tool_name": "Bash", "tool_input": {"command": command},
+                                                     "cwd": str(self.project)}, "--protect", str(kit))
+        for command in ["python3 ~/kit/commitments.py proof c1 --note 'opened 3 of 3'", "python3 -B ../kit/commitments.py due",
+                        f"python3 {kit}/commitments.py promise 'send it' --by me --to Jo --due +7 --proof 'the draft'",
+                        "cd ~ && python3 kit/commitments.py due"]:
+            with self.subTest(command=command):
+                self.assertIsNone(hook(command))
+        for command in ["python3 ~/kit/commitments.py kept c1 --by Jo", "echo x > ~/kit/commitments.py", "rm ~/kit/commitments.py",
+                        "python3 x.py ~/kit/commitments.py", "sed -i s/a/b/ ~/kit/commitments.py", "cp x.txt ~/kit/commitments.py",
+                        "python3 ~/kit/commitments.py due > ~/kit/commitments.py", "python3 -c 'x' ~/kit/commitments.py",
+                        "bash ~/kit/commitments.py ~/kit/commitments.py",
+                        "python3 -c \"from pathlib import Path; Path('" + str(kit) + "/commitments.py').write_text('x')\"",
+                        "python3 ~/kit/commitments.py due; echo {} > ~/kit/commitments.py"]:
+            with self.subTest(command=command):
+                self.assertIn("BLOCKED", hook(command)["hookSpecificOutput"]["permissionDecisionReason"])
+
     def test_shell_commands_that_only_read_or_work_elsewhere(self):
         for command in [
             "ls ~/.ktc/records", "cat ~/.ktc/records/a.txt 2>/dev/null", "tail -5 ~/.ktc/gate-log.jsonl | wc -l",
