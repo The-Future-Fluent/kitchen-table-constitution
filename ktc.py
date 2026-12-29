@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""ktc: the Kitchen Table Constitution kit, one command with three verbs.
+"""ktc: the Kitchen Table Constitution kit, one command with four verbs.
 
     python3 ktc.py grade  [KIT]              check a filled-in kit has its parts and holds no private details
     python3 ktc.py gate   RECORDS [ANSWER]   check an AI's answer against your table's records
     python3 ktc.py second-order INDEX ...    check a decision holds in every place it has to
+    python3 ktc.py commitments VERB ...      keep promises until a person rules on them
 
 Run any verb with --help for its options. Each verb is also its own program
 under kit/, and works the same way run from there. Python 3 and nothing else.
@@ -68,7 +69,11 @@ def second_order(argv):
     return load("second_order", KIT / "second-order" / "second_order.py").main(argv)
 
 
-VERBS = {"grade": grade, "gate": gate, "second-order": second_order}
+def commitments(argv):
+    return load("commitments", KIT / "commitments" / "commitments.py").main(argv)
+
+
+VERBS = {"grade": grade, "gate": gate, "second-order": second_order, "commitments": commitments}
 
 
 def main(argv=None):

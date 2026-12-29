@@ -17,6 +17,8 @@ Thank you for wanting to help. This project is early, run by one person so far, 
   python3 -m unittest discover -s kit -p 'test_*.py'
   (cd kit/gate && python3 -m unittest)
   (cd kit/harness && python3 -m unittest)
+  (cd kit/hooks && python3 -m unittest)
+  (cd kit/commitments && python3 -m unittest)
   (cd kit/second-order && python3 -m unittest)
   ```
 

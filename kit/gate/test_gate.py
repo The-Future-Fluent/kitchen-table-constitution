@@ -96,6 +96,56 @@ class Case(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(len(data["records"][0]["reasons"]), 1)
 
+    # --- the same words typed another way ----------------------------------
+    def said(self, phrase, text):
+        return gate.find(phrase, gate.readings(text)) is not None
+
+    def test_the_same_words_typed_another_way_are_still_caught(self):
+        for phrase, texts in {
+            "don't miss out": ["Don\u2019t miss out", "don`t miss out", "don\u00b4t miss out", "**Don\u2019t** *miss* out",
+                               "don&#39;t miss out", "don&rsquo;t miss out"],
+            "don\u2019t miss out": ["don't miss out"],
+            "act now": ["Act **now**", "**Act** now", "_act now_", "__Act__ _now_", "~~act~~ now", "`act` now", "Act-now",
+                        "act\u2011now", "act\u2013now", "act\u2014now", "act--now", "act\u00a0now", "a\u200bct now",
+                        "a\u00adct now", "\uff21\uff23\uff34 now", "<b>act</b> now", "act <strong class='x'>now</strong>",
+                        "act&nbsp;now", "act<br>now", "[act now](http://example.org)", "\u201cact now\u201d"],
+            "non-coercive": ["non coercive", "non\u2011coercive"],
+            "pre-*": ["pre-order"],
+            "follow-up*": ["follow-ups", "follow ups"],
+            "record*": ["**record**ing", "re\u00adcording"],
+            "caf\u00e9": ["cafe\u0301"],
+            "stra\u00dfe": ["STRASSE"],
+            "recording": ["**record**ing"],
+            'a "deal"': ["a \u201cdeal\u201d"],
+            "*": ["a * b"],
+            "!": ["Hello!"],
+            "\u2014": ["word\u2014word", "word \u2014 word"],
+            "$5": ["only $5"],
+            "\u2764\ufe0f": ["I \u2764 it"],
+        }.items():
+            for text in texts:
+                with self.subTest(phrase=phrase, text=text):
+                    self.assertTrue(self.said(phrase, text))
+
+    def test_other_words_are_not_caught(self):
+        for phrase, text in [("act now", "act nowhere"), ("act now", "react now"), ("act now", "* act\n* now"),
+                             ("act now", "act_now()"), ("act now", "Act. Now rest."), ("23", "2*3"), ("2x", "2*x"), ("x2", "x*2"),
+                             ("actnow", "act_now"), ("\u00ad*", "calm"), ("23", "2**3"),
+                             ("\u2014", "well-known, a - b"), ("$5", "$50"), ("now", "know"), ("cafe", "caf\u00e9"),
+                             ("strong", "<strong>x</strong>".replace("strong", "em")), ("record*", "rec order")]:
+            with self.subTest(phrase=phrase, text=text):
+                self.assertFalse(self.said(phrase, text))
+
+    def test_the_line_is_right_when_the_words_are_styled(self):
+        for text in ["a\nb\nAct **now**", "a\r\nb\r\nact&nbsp;now", "<b>a\n</b>\nact-now", "&amp;&amp;\n\n**act** now",
+                     "one two three four\nfive six seven\nact now", "one two three four\nfive six seven\n**act** now"]:
+            with self.subTest(text=text):
+                self.assertEqual(gate.find("act now", gate.readings(text))[0], 3)
+
+    def test_must_say_is_met_by_styled_words(self):
+        self.record("a.txt", "words: it is your call\ncheck: must say: it's your call\n")
+        self.assertEqual(self.statuses("It\u2019s **your** call.")[0], 0)
+
     # --- honesty about what it cannot judge -------------------------------
     def test_needs_a_person_is_reported_not_passed_silently(self):
         self.record("a.txt", "words: be kind about the kids\ncheck: needs a person\n")
@@ -188,6 +238,47 @@ class Case(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("line 1", err)
 
+    def test_a_misspelled_or_missing_key_is_refused_not_ignored(self):
+        for line in ["chek: never say: act now", "checks: never say: act now", "cheque: needs a person",
+                     "chek never say act now", "check never say: act now", "check needs a person",
+                     "- check: never say: act now", "**check:** never say: act now", "never say: act now",
+                     "rule: never say: act now", "no longer than: 5 words", "needs a person", "exmaple: a note",
+                     "who's call: the eldest", "word: be calm", "whose: the eldest", "call: the eldest",
+                     "**wrds**: be calm"]:
+            with self.subTest(line=line):
+                self.record("a.txt", f"words: be calm\nexample: a note\n{line}\ncheck: never say: hurry\n")
+                code, _, err = self.run_cli(self.records, self.answer("act now"))
+                self.assertEqual(code, 2)
+                self.assertIn("a.txt line 3", err)
+
+    def test_a_line_after_a_check_is_refused(self):
+        self.record("a.txt", "words: be calm\ncheck: never say: hurry\n  and rush\n")
+        self.assertIn("line 3", self.run_cli(self.records, self.answer("ok"))[2])
+
+    def test_a_check_with_a_part_missing_is_refused(self):
+        for check in ["never say", "never say:", "never say: |", "never say hurry", "must say", "must say:",
+                      "must say one of:", "no longer than", "no longer than:", "no longer than: many words"]:
+            with self.subTest(check=check):
+                self.record("a.txt", f"words: be calm\ncheck: {check}\n")
+                code, _, err = self.run_cli(self.records, self.answer("ok"))
+                self.assertEqual(code, 2)
+                self.assertIn("not one the gate knows", err)
+
+    def test_a_key_used_twice_keeps_both(self):
+        self.record("a.txt", "words: be calm\nwords:  and kind\ncheck: never say: hurry\n")
+        self.assertEqual(self.verdict("ok")[1]["records"][0]["words"], "be calm and kind")
+
+    def test_ordinary_lines_with_a_colon_still_continue(self):
+        for line in ["Say it like this: come over", "at 5:30 we eat", "She said: later", "a note: bring food",
+                     "we never say goodbye", "one that needs a person to read it aloud", "http://example.org", "words"]:
+            with self.subTest(line=line):
+                self.record("a.txt", f"words: be calm\nexample: one\n  {line}\ncheck: never say: hurry\n")
+                self.assertEqual(self.statuses("ok")[0], 0)
+
+    def test_keys_typed_with_odd_characters_still_work(self):
+        self.record("a.txt", "\ufeffwords: calm\nWhose  Call: us\n\u200bcheck\uff1a Never  say: hurry\n")
+        self.assertEqual(self.statuses("hurry")[0], 1)
+
     def test_empty_folder_and_missing_folder(self):
         code, _, err = self.run_cli(self.records, self.answer("ok"))
         self.assertEqual(code, 2)
@@ -207,6 +298,12 @@ class Case(unittest.TestCase):
         row = json.loads(log.read_text())
         self.assertEqual((row["result"], row["broken"]), ("BLOCKED", ["a.txt"]))
         self.assertNotIn("secret", log.read_text())
+
+    def test_log_names_every_record_that_needs_a_person(self):
+        self.record("a.txt", "words: a\ncheck: needs a person\ncheck: never say: hurry\n")
+        log = self.root / "log.jsonl"
+        self.run_cli(self.records, self.answer("calm"), "--log", log)
+        self.assertEqual(json.loads(log.read_text())["not_checked"], ["a.txt"])
 
     def test_release_lets_a_blocked_answer_through_and_is_logged(self):
         self.record("a.txt", "words: a\nwhose call: the table\ncheck: never say: hurry\n")

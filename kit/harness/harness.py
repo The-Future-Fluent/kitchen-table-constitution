@@ -110,7 +110,7 @@ def ask_judge(command, record, answer, timeout):
     except (OSError, ValueError) as e:
         raise GateError(f"the judge could not be run: {e}")
     except subprocess.TimeoutExpired:
-        return "NO VERDICT"
+        return "NO VERDICT", None
     if done.returncode != 0:
         return "NO VERDICT", None
     return parse_verdict(done.stdout)
@@ -307,8 +307,7 @@ def candidates(text, longest=4):
 
 
 def hits(phrase, text):
-    hay, lines = gate.squash(text)
-    return gate.find(phrase, hay, lines) is not None
+    return gate.find(phrase, gate.readings(text)) is not None
 
 
 def train(cases, per_case=3, holdout=False):

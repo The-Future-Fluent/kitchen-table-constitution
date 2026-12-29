@@ -21,10 +21,10 @@ def run(*args):
 
 
 class OneCommand(unittest.TestCase):
-    def test_help_lists_three_verbs(self):
+    def test_help_lists_the_verbs(self):
         code, out, _ = run()
         self.assertEqual(code, 0)
-        for verb in ("grade", "gate", "second-order"):
+        for verb in ("grade", "gate", "second-order", "commitments"):
             self.assertIn(verb, out)
 
     def test_unknown_verb(self):

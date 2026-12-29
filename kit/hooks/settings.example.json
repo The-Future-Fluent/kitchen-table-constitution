@@ -2,11 +2,11 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|TodoWrite|TaskUpdate|mcp__.*",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|TodoWrite|TaskUpdate|Bash|mcp__.*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/kitchen-table-constitution/kit/hooks/gate_hook.py\" pre --records \"$HOME/.ktc/records\" --log \"$HOME/.ktc/gate-log.jsonl\" --person \"YOUR NAME\"",
+            "command": "python3 \"$HOME/kitchen-table-constitution/kit/hooks/gate_hook.py\" pre --records \"$HOME/.ktc/records\" --log \"$HOME/.ktc/gate-log.jsonl\" --person \"YOUR NAME\" --protect \"$HOME/.claude/settings.json\" --protect \"$HOME/.claude/settings.local.json\" --protect \"$HOME/kitchen-table-constitution/kit\" --protect \"$HOME/.ktc/commitments.jsonl\"",
             "timeout": 30,
             "onFailure": "block"
           }
@@ -31,6 +31,17 @@
           {
             "type": "command",
             "command": "python3 \"$HOME/kitchen-table-constitution/kit/hooks/gate_hook.py\" stop --records \"$HOME/.ktc/records\" --log \"$HOME/.ktc/gate-log.jsonl\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/kitchen-table-constitution/kit/commitments/commitments.py\" remind",
             "timeout": 30
           }
         ]
